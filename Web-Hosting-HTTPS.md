@@ -1,31 +1,25 @@
-# Web Hosting and HTTPS
+# Web Hosting HTTPS
 
-## Direct HTTP
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-For a private LAN or testing setup, the default listener is:
+## 6. HTTP, HTTPS, and Public URLs
 
-```text
-http://SERVER:8899/api
+### 6.1 Direct HTTP
+
+Recommended only for testing or a private network.
+
+```yaml
+http:
+  host: "0.0.0.0"
+  port: 8899
+  path-prefix: "/api"
+  cors-origin: "*"
+
+web-addon:
+  api-base-url: ""
 ```
 
-A standalone page, when enabled, is:
-
-```text
-http://SERVER:8899/chat
-```
-
-## HTTPS is recommended for public servers
-
-Password login, cookies, uploads, and browser push features should be exposed through HTTPS. A typical production layout is:
-
-```text
-Browser
-  -> HTTPS reverse proxy (Caddy/Nginx)
-      -> BlueMap internal HTTP
-      -> BlueMapWebChat 127.0.0.1:8899
-```
-
-Use:
+### 6.2 Same-Domain HTTPS Reverse Proxy
 
 ```yaml
 http:
@@ -33,40 +27,41 @@ http:
   port: 8899
   path-prefix: "/api"
   cors-origin: "https://map.example.com"
+  trusted-proxies:
+    - "127.0.0.1"
+    - "::1"
 
 web-addon:
   api-base-url: "/bmwc/api"
+
+standalone-web:
+  enabled: true
+  api-base-url: ""
 ```
 
-## Public URL rules
+Public paths:
 
-In reverse-proxy mode, `web-addon.api-base-url` should be the **public** API path or URL seen by browsers, not the internal `127.0.0.1:8899` address.
+```text
+https://map.example.com/          BlueMap
+https://map.example.com/bmwc/api  BlueMapWebChat API
+https://map.example.com/bmwc/chat Standalone chat
+```
 
-`standalone-web.api-base-url`, `upload.public-base-url`, and `emoji.public-base-url` can normally stay empty so they follow the configured public API base automatically.
+Normally leave `standalone-web.api-base-url`, `upload.public-base-url`, and `emoji.public-base-url` empty. They then follow the active public API base automatically.
 
-## CORS
+### 6.3 Trusted Proxy Handling
 
-When authenticated browser requests use cookies through HTTPS, prefer the exact public origin instead of `*`:
+`X-Forwarded-For` is accepted only from direct peers listed in `http.trusted-proxies`. Keep the list empty for direct HTTP.
+
+Temporary diagnostic option:
 
 ```yaml
 http:
-  cors-origin: "https://map.example.com"
+  log-client-ip-resolution: true
 ```
 
-## Real client IPs behind a proxy
+Disable it after confirming the proxy and resolved client IP.
 
-Only trust forwarding headers from known proxies:
+## Detailed references
 
-```yaml
-http:
-  trusted-proxies:
-    - "127.0.0.1"
-```
-
-Do not trust arbitrary Internet sources for `X-Forwarded-For`.
-
-## WebSocket requirement
-
-BlueMapWebChat does not require a permanent WebSocket relay. Public chat updates use its normal web transport, and server-to-server relay uses signed HTTP requests. Proxy the full configured API path, including POST endpoints.
-
-See [Caddy Example](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Caddy-Example) and [Nginx Example](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Nginx-Example).
+See the bundled `docs/CADDY_HTTPS_EN.md` and `docs/NGINX_HTTPS_EN.md` for complete reverse-proxy examples.

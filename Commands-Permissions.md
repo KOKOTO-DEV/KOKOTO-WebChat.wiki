@@ -1,46 +1,61 @@
-# Commands and Permissions
+# Commands Permissions
 
-## Main command
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-Aliases:
+## 27. Web Console Command Panel
 
-```text
-/bmchat
-/bluemapchat
-/bmc
+Disabled by default.
+
+```yaml
+commands:
+  enabled: false
+  allow-all: false
+  min-role: "ADMIN"
+  show-button: true
+  run-from-chat-input: false
+  show-when-input-starts-with-slash: true
+  require-confirm: true
+  max-length: 0
+  broadcast-result-to-web-chat: false
 ```
 
-## User commands
+`allow-all: true` allows arbitrary console commands from a web account and is highly sensitive. Do not enable it without HTTPS, administrator IP restrictions, strong credentials, and a restrictive minimum role. Prefer configured presets.
+
+```yaml
+commands:
+  presets:
+    - id: "day"
+      label: "Set day"
+      description: "Set the current world time to day."
+      command: "time set day"
+      confirm: true
+```
+
+## 31. Complete Command Reference
+
+User commands:
 
 ```text
 /bmchat auth <code>
 /bmchat password <newPassword>
+/bmchat dm
+/bmchat dm list [pageSize]
+/bmchat dm unread [pageSize]
 /bmchat dm <player> <message>
+/bmchat dm read <player> [pageSize]
+/bmchat dm next
+/bmchat dm prev
+/bmchat dm hide <messageId>
 /bmchat reply <messageId> <message>
+/bmchat group list
+/bmchat group <room> <message>
+/bmchat group send <room> <message>
+/bmchat group read <room> [pageSize]
+/bmchat group next
+/bmchat group prev
 ```
 
-Cross-server target form:
-
-```text
-/bmchat dm PlayerName@server-id <message>
-```
-
-When cross-server DM routing is enabled, these whisper aliases also recognize `name@server-id` and route through the same private BMChat relay:
-
-```text
-/w
-/msg
-/tell
-/whisper
-/m
-/pm
-/message
-/t
-```
-
-Ordinary same-server whispers remain on their original local command path. `/r` and `/reply` are not converted because they do not carry an explicit target.
-
-## Administrative commands
+Administrator commands:
 
 ```text
 /bmchat reload
@@ -54,18 +69,29 @@ Ordinary same-server whispers remain on their original local command path. `/r` 
 /bmchat revoke <username>
 ```
 
-## Permissions
+Root aliases:
 
-| Permission | Default | Purpose |
-|---|---|---|
-| `bluemapwebchat.auth` | true | Link web and Minecraft accounts |
-| `bluemapwebchat.webchat` | true | Use authenticated web chat |
-| `bluemapwebchat.dm` | true | Use direct messages |
-| `bluemapwebchat.reply` | true | Use BMChat replies |
-| `bluemapwebchat.group` | true | Use group chat |
-| `bluemapwebchat.admin` | op | Administrative commands/panel |
-| `bluemapwebchat.update.notify` | op | Receive update notices on join |
+```text
+/bmc
+/bluemapchat
+```
 
-## Admin roles vs private-chat super admins
+Group alias:
 
-ADMIN/MODERATOR roles do **not** automatically grant access to private message bodies. Optional DM content audit additionally requires an exact account entry in `private-chat-super-admins` and `direct-message.admin-audit.enabled: true`.
+```text
+/bmchat gc
+```
+
+## 32. Permission Reference
+
+```text
+bluemapwebchat.auth      Link a web account
+bluemapwebchat.webchat   Use authenticated web chat
+bluemapwebchat.dm        Send and read direct messages
+bluemapwebchat.reply     Reply to public messages from Minecraft
+bluemapwebchat.group     Use group chat
+bluemapwebchat.admin     Administer the plugin
+bluemapwebchat.update.notify  Receive update notices (OP by default)
+```
+
+User permissions are allowed by default. `bluemapwebchat.admin` and `bluemapwebchat.update.notify` default to OP.

@@ -1,97 +1,60 @@
-# Direct Messages and Game Whispers
+# Direct Messages
 
-## Enable DMs
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-DMs are stored separately from public chat and are disabled by default:
+## 15. Direct Messages
+
+DM is disabled by default.
 
 ```yaml
 direct-message:
   enabled: true
   storage: "auto"
   retention-days: 0
+  max-messages-per-thread: 0
+  max-message-length: 500
+  allow-web-send: true
+  allow-game-send: true
   capture-game-whispers: true
+  notify-on-login: true
+  notify-on-message: true
+  web-unread-badge: true
+  confirm-hide: true
 ```
 
-Choose a retention policy appropriate for your server before enabling private-message storage.
+Recipients must be known by UUID. In addition to local join and linked-account records, a relayed game or linked-web message with `playerUuid` registers the sender's display name and real Minecraft name in the new-conversation recipient search. This allows a remote-server sender seen in public chat to be found through the normal DM search and sent through the existing DM path. The latest identity is retained in `known-display-names.yml` and remains searchable after restart. Guest and Discord messages without a player UUID are not registered. With `storage: auto`, DM uses JSONL only when public chat storage is JSONL; otherwise it uses SQLite. You may explicitly select `sqlite` or `jsonl`.
 
-## Web DMs
-
-A linked/known player can be selected from the New Message search. A compatible public message can also expose a direct DM entry point through its `server · source` metadata.
-
-For a remote player, the web client uses the clicked message's exact:
-
-- `originServerId`
-- `originServerName`
-- `playerUuid`
-
-The target is not resolved by display name alone. The DM window identifies remote recipients immediately, for example:
+Game commands:
 
 ```text
-[Main] Tachibana Sherry
+/bmchat dm
+/bmchat dm list [pageSize]
+/bmchat dm unread [pageSize]
+/bmchat dm list next
+/bmchat dm list prev
+/bmchat dm <player> <message>
+/bmchat dm read <player> [pageSize]
+/bmchat dm next
+/bmchat dm prev
+/bmchat dm hide <messageId>
 ```
 
-## Game DMs
-
-Local BMChat DM:
+Permission:
 
 ```text
-/bmchat dm PlayerName message
+bluemapwebchat.dm
 ```
 
-Remote BMChat DM:
+### 15.1 Capture Minecraft Whispers
+
+When `capture-game-whispers: true`, the following commands are copied into the same BMChat DM thread:
 
 ```text
-/bmchat dm PlayerName@server1 message
+/w /msg /tell /whisper /m /pm /message /t
 ```
 
-The supported explicit whisper aliases also accept the remote target form:
+BlueMapWebChat does not replace a normal same-server Minecraft whisper. It records a copy for both sender and recipient. For a remote target, use `name@server-id`; the same aliases are rewritten to `/bmchat dm name@server-id <message>` and sent through the signed cross-server DM relay. An unqualified `/bmchat dm <name>` resolves only to a player on the current server. `/r` and `/reply` are not intercepted because they contain no target and remain owned by the server's existing whisper plugin.
 
-```text
-/w PlayerName@server1 message
-/msg PlayerName@server1 message
-/tell PlayerName@server1 message
-/whisper PlayerName@server1 message
-/m PlayerName@server1 message
-/pm PlayerName@server1 message
-/message PlayerName@server1 message
-/t PlayerName@server1 message
-```
+### 15.2 Delivery and read status
 
-## Game whisper mirroring
-
-With `direct-message.capture-game-whispers: true`, compatible local game whispers can be copied into the same BMChat web DM thread. Remote identities are excluded from local-only whisper matching so a same-name remote user cannot capture a local `/w PlayerName ...` conversation.
-
-## Session identity
-
-A remote participant is scoped by **server ID + player UUID**. Game and web messages to the same remote account therefore use the same logical DM thread instead of creating separate sessions.
-
-Friendly `server-name` is display metadata only; the routing identity remains the stable `server-id + UUID` pair.
-
-## Important cross-server compatibility requirement
-
-> **Every server participating in cross-server DMs must run BlueMapWebChat 4.6.1.**
-
-Cross-server DM depends on the private relay protocol introduced for this release, so do not mix 4.6.1 with older BlueMapWebChat versions on participating servers.
-
-After updating the plugin, fully restart each server. `/bmchat reload` does not replace the running plugin JAR.
-
-## Destination-server session creation
-
-A successful cross-server DM is stored on the sender side and delivered through the signed private relay to the destination server, where the receiving user's corresponding thread becomes available.
-
-If the receiving server does not create a session, see [Troubleshooting](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Troubleshooting).
-
-## Optional administrator DM audit
-
-Disabled by default:
-
-```yaml
-private-chat-super-admins:
-  - "ExactMinecraftNameOrUUID"
-
-direct-message:
-  admin-audit:
-    enabled: true
-```
-
-Both conditions are required. The audit view is read-only, and each page read is written to the configured audit log without copying DM bodies into that audit log.
+Normal successful delivery is not labeled. `Sending` appears only while a local send request is pending, and `Failed · Retry` appears only when delivery cannot be confirmed. These compact states are displayed beside the message timestamp. Read status is shown beside the timestamp for every DM message: `Unread` means the single recipient has not read the message yet, and `✓` means the recipient has read it. Group chat remains count-based. For cross-server DMs, the recipient server returns the read acknowledgement through the authenticated relay so the same status is reflected on the message origin. The latest acknowledgement is idempotent and is re-sent when the conversation is viewed, allowing a transient relay or HTTP failure to repair on a later view.

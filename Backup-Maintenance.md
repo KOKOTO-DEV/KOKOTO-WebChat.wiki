@@ -1,44 +1,47 @@
-# Backup and Maintenance
+# Backup Maintenance
 
-## Data worth backing up
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-At minimum, include:
+## 33. Data Files and Backup
+
+Common files:
 
 ```text
 plugins/BlueMapWebChat/config.yml
 plugins/BlueMapWebChat/history.db
 plugins/BlueMapWebChat/direct-messages.db
 plugins/BlueMapWebChat/group-messages.db
+plugins/BlueMapWebChat/web-push-subscriptions.jsonl
 plugins/BlueMapWebChat/emojis/
 plugins/BlueMapWebChat/uploads/
 plugins/BlueMapWebChat/audit/
 ```
 
-Also include any JSONL files if you selected JSONL storage instead of SQLite.
+Names can differ when customized.
 
-## SQLite backups
+Recommended backup scope:
 
-The safest backup is taken while the server/plugin is stopped, or with a SQLite-aware backup method. Avoid treating a database file that is actively being written as an ordinary text file.
+- `config.yml`
+- SQLite and JSONL stores
+- `emojis/`
+- uploads that must be retained
+- Web Push subscriptions and VAPID key files
 
-## Retention
+Copy SQLite databases after a clean server shutdown whenever possible.
 
-BlueMapWebChat can clean old public history, DMs, group messages, uploads, and other retained data according to configuration. Review retention before enabling the plugin on an existing server, especially if you expect long-lived archives.
+## 34. Reload Versus Restart
 
-## Reload vs restart
+Usually reloadable with `/bmchat reload`:
 
-Use `/bmchat reload` for normal configuration changes.
+- Most configuration changes
+- HTTP service and relay reinitialization
+- UI default changes
 
-A full server restart is required when:
+Requires a server restart:
 
-- Replacing the BlueMapWebChat JAR
-- Changing code-level behavior/endpoints
-- Updating a dependency/plugin that itself requires restart
+- JAR replacement
+- Java code changes
+- Plugin load-order changes
+- Some port-lock or web-resource conditions
 
-Run `/bluemap reload` when BlueMap web assets need to be reloaded.
-
-## Before upgrading
-
-1. Back up the plugin directory and databases.
-2. Record the exact JAR/checksum currently deployed.
-3. Upgrade all cross-server DM peers together.
-4. Review the generated migration fragment before changing `config-version`.
+If only BlueMap web assets appear stale, also run `/bluemap reload`.

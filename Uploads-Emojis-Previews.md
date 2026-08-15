@@ -1,51 +1,186 @@
-# Uploads, Emoji, and Media Previews
+# Uploads Emojis Previews
 
-## File uploads
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-The `upload` section controls whether users may attach files, which roles may upload, allowed extensions, maximum file size, total storage limit, rate limits, retention, and public URL generation.
+## 19. File and Clipboard Uploads
 
-For a public server, explicitly review:
-
-- Per-file size
-- Total stored size
-- Uploads per minute
-- Allowed extensions
-- Retention period
-- Filesystem permissions
-- Reverse-proxy routing for the upload path
-
-## Clipboard upload
-
-When allowed by the browser and server policy, images/files pasted into the web chat can be uploaded through the same upload subsystem.
-
-## Media previews
-
-The `preview` section controls image/video/audio previews and external embeds. YouTube/Shorts can be embedded; TikTok and X/Twitter embeds are optional because they load third-party content in the user's browser.
-
-For public servers, keep click-to-load enabled for third-party embeds unless you intentionally want them loaded automatically.
-
-## Custom emoji
-
-BlueMapWebChat stores custom emoji below:
-
-```text
-plugins/BlueMapWebChat/emojis/
+```yaml
+upload:
+  enabled: true
+  allow-guest-upload: false
+  allow-user-upload: true
+  allow-moderator-upload: true
+  allow-admin-upload: true
+  cooldown-seconds: 5
+  max-uploads-per-minute: 4
+  max-file-size-mb: 20
+  max-total-size-mb: 0
+  max-files-per-message: 3
+  directory: "uploads"
+  retention-days: 5
+  clipboard-upload-enabled: true
+  clipboard-upload-send-mode: "insert"
 ```
 
-Subdirectories are emoji packs, for example:
+Default extensions:
+
+- Images: PNG, JPG, JPEG, GIF, WEBP
+- Video: MP4, WEBM
+- Audio: MP3, M4A, OGG, WAV, FLAC
+
+`max-total-size-mb: 0` means unlimited. When a positive total limit is used, old unreferenced uploads are cleaned first; the new upload is rejected if space is still insufficient.
+
+Clipboard modes:
+
+- `insert`: insert the uploaded URL into the composer
+- `send`: send immediately after upload
+
+See `UPLOAD_SECURITY_EN.md` for security guidance.
+
+## 20. Media and Link Previews
+
+Uploaded media previews:
+
+```yaml
+upload:
+  preview-images: true
+  preview-videos: true
+  preview-audio: true
+```
+
+YouTube:
+
+```yaml
+preview:
+  youtube-embed-enabled: true
+  youtube-click-to-load: true
+  youtube-nocookie: true
+  youtube-max-embeds-per-message: 1
+```
+
+YouTube Shorts use the normal YouTube preview path with a vertical layout. `ui.image-preview-max-per-message` and `ui.image-preview-max-height` limit the number and height of previews. Google Drive image previews can be enabled with `ui.google-drive-image-preview` and configured with `ui.google-drive-preview-mode`.
+
+TikTok and X:
+
+```yaml
+preview:
+  social-embeds:
+    enabled: true
+    click-to-load: true
+    max-embeds-per-message: 2
+    tiktok:
+      enabled: false
+    x:
+      enabled: false
+      theme: "auto"
+      dnt: true
+```
+
+External embeds make browser requests to third-party services. Keep `click-to-load: true` on public servers unless automatic loading is explicitly acceptable.
+
+Discord CDN cache:
+
+```yaml
+preview:
+  external-media-cache-enabled: true
+  cache-discord-cdn: true
+  external-media-cache-retention-days: 5
+```
+
+This preserves previews for expiring Discord attachment URLs.
+
+## 21. Custom Emoji
+
+```yaml
+emoji:
+  enabled: true
+  show-button: true
+  directory: "emojis"
+  max-file-size-kb: 512
+  max-total-size-mb: 64
+  render-size-px: 32
+  picker-size-px: 44
+  message-token-limit: 12
+  token-format: "short"
+```
+
+File layout:
 
 ```text
 plugins/BlueMapWebChat/emojis/default/wave.png
+plugins/BlueMapWebChat/emojis/reaction/happy.gif
 ```
 
-Web chat can keep original GIF/JPG/JPEG/WEBP assets while generating PNG sidecars for game-side emoji plugins that require PNG.
+Tokens:
 
-## Minecraft rendering
+```text
+:default/wave:
+:reaction/happy:
+:emoji:default/wave:
+```
 
-BlueMapWebChat preserves canonical emoji tokens in history and server-relay payloads. A compatible game-side plugin such as ImageEmojis-Bero can translate the token into the receiving server's current resource-pack glyph.
+`token-format: short` inserts `:pack/name:`. `legacy` inserts `:emoji:pack/name:`. Both formats are accepted for parsing.
 
-See [ImageEmojis-Bero](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/ImageEmojis-Bero) and [ImageEmojis Client Picker](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/ImageEmojis-Client-Picker).
+Administrators can create folders, select **multiple PNG/JPG/JPEG/GIF/WEBP files in one picker operation**, upload them immediately through the same validated per-file upload path used by normal chat uploads, rename items, and delete items from the web emoji manager. Multi-file uploads run sequentially and keep the existing per-file validation, storage accounting, unique-name allocation, audit logging, and PNG-sidecar generation. Renaming a file or pack can break rendering of historical messages that contain the old token.
 
-## Public URLs behind HTTPS
+### 21.1 In-Game Emoji Handling
 
-Normally leave `upload.public-base-url` and `emoji.public-base-url` empty so they follow the configured public BMChat API base. Explicit legacy paths are supported, but the simplest reverse-proxy setup is to configure the public API base once.
+Default:
+
+```yaml
+emoji:
+  game-link:
+    enabled: false
+```
+
+This preserves tokens for ImageEmojis-Bero or another game-side renderer.
+
+BMChat conversion mode:
+
+```yaml
+emoji:
+  game-link:
+    enabled: true
+    mode: "link"
+    label-format: ":{id}:"
+    max-links-per-message: 4
+```
+
+Modes:
+
+- `preserve`: keep the token
+- `label`: output only a configured label
+- `link`: output a label plus a short image URL
+
+## 22. ImageEmojis-Bero 1.9.0 Integration
+
+Recommended ImageEmojis-Bero settings:
+
+```yaml
+emojisFolder: "/BlueMapWebChat/emojis"
+templateFormat: ":<emoji>:"
+replaceInCommands: true
+```
+
+Player permission:
+
+```text
+imageemojis.use
+```
+
+`replaceInCommands: true` is required for token conversion inside `/bmchat reply`, `/bmchat dm`, and `/bmchat group`.
+
+In a relay deployment, every server must have matching pack and file names. BlueMapWebChat preserves canonical tokens in web history and relay payloads, then uses the receiving server's runtime token-to-glyph map for Minecraft output.
+
+Recommended refresh order after emoji changes:
+
+```text
+/emojis reload
+/emojis update
+```
+
+Reconnect if the resource pack must be refreshed. See `IMAGEEMOJIS_BERO_1_9_0_EN.md` for full details.
+
+## Administrator Multi-file Emoji Upload
+
+In 4.7.0 the emoji manager deliberately follows the same file-picker handoff as normal chat upload: the visible upload control opens a hidden `<input type="file" multiple>`, and the selected files are copied/cleared from the native input and uploaded immediately. There is no second upload-confirmation button. Files are sent sequentially through the existing single-file endpoint, preserving extension/size checks, total quota, unique-name handling, audit logging, and PNG-sidecar generation for GIF/JPG/JPEG/WEBP originals.

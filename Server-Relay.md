@@ -1,5 +1,7 @@
 # Server Relay
 
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
 `server-relay` connects the public chat of multiple BlueMapWebChat servers. Game, linked web-user, and guest messages can be delivered to the remote server's web chat and Minecraft chat while preserving message IDs, replies, sender identity, and the originating server.
 
 ## Two-server example
@@ -126,6 +128,3 @@ After editing either side, run `/bmchat reload` on that side. When a receiver's 
 - The web UI omits the current server badge and shows stable colored badges only for remote servers. Web-to-game output omits the current server label; if a remote message uses an older format without `{server}` or `{server_id}`, `[server-name]` is prepended automatically. Discord keeps the server label because it is a shared external channel.
 - Discord direct relay formats support `{server}` and `{server_id}` and receive an automatic prefix when missing. In a shared channel, only the origin server that observed the local Minecraft chat may enhance DiscordSRV's native game relay; peers do not prepend their own labels or append duplicate emoji links. Receiving peers do not re-send relayed messages to Discord, so there is no relay-only Discord fallback.
 - `sources.discord` and `sources.system` are disabled by default to avoid DiscordSRV loops and noisy cross-server event duplication.
-
-
-> **Cross-server DM note:** public relay and private DM relay share peer/authentication infrastructure. Every server participating in cross-server DMs must run BlueMapWebChat 4.6.1. See [Direct Messages](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Direct-Messages).

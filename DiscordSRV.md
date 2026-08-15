@@ -1,25 +1,46 @@
-# DiscordSRV Integration
+# DiscordSRV
 
-DiscordSRV is an optional soft dependency. BlueMapWebChat continues to operate if DiscordSRV is not installed.
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-## Main principles
+## 25. DiscordSRV Integration
 
-- Public chat can be bridged to/from Discord according to the `discordsrv` settings.
-- When several Minecraft servers share one Discord channel, only the origin server should enhance the native DiscordSRV game message.
-- A server receiving a BMChat relay must not send the same relayed message to Discord again, otherwise duplicates/loops can occur.
+```yaml
+discordsrv:
+  enabled: true
+  channel: "global"
+  web-to-discord: true
+  game-to-discord: false
+  discord-to-web: true
+  ignore-bot-messages: true
+  suppress-game-echo: true
+  suppress-game-echo-seconds: 5
+  send-web-user-chat-to-discord: true
+  send-web-guest-chat-to-discord: false
+  send-web-admin-chat-to-discord: true
+  append-web-emoji-links: true
+  append-game-emoji-links: true
+  max-emoji-links-per-message: 4
+  web-to-discord-format: "[{server}] [Web] {sender}: {message}"
+  game-to-discord-format: "[{server}] {sender}: {message}"
+  discord-to-web-sender-format: "Discord:{sender}"
+  discord-to-web-message-format: "{message}"
+```
 
-## Server labels
+If DiscordSRV already relays normal Minecraft chat, keep BMChat `game-to-discord: false` to avoid duplicate posts.
 
-Cross-server messages may include friendly server labels. Avoid stacking labels by keeping participating servers on BlueMapWebChat 4.6.1 and ensuring only one bridge path is responsible for each game→Discord message.
+When multiple servers share one Discord channel:
 
-## Emoji links
+- Only the server that observed the original local game chat modifies the DiscordSRV message
+- Relay receivers do not repost the message to Discord
+- Other server listeners do not append repeated `[Server]` or `[Web]` prefixes
 
-BlueMapWebChat can append web/game emoji preview links for Discord independently from game-side ImageEmojis rendering. If another integration already generates equivalent previews, disable one side to prevent duplication.
+Optional reply preview:
 
-## Troubleshooting duplicates
-
-If a Discord message appears multiple times:
-
-1. Confirm `server-relay.sources.discord` is not unintentionally relaying Discord traffic back into the mesh.
-2. Confirm receiving relay peers do not run another independent Discord bridge for the same relayed message.
-3. Check whether DiscordSRV already handles normal Minecraft chat before enabling BMChat's own game→Discord fallback behavior.
+```yaml
+discordsrv:
+  reply-relay:
+    enabled: false
+    prefix-enabled: true
+    preview-enabled: true
+    preview-max-length: 120
+```

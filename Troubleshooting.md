@@ -1,144 +1,172 @@
 # Troubleshooting
 
-Start by confirming that the server is actually running BlueMapWebChat **4.6.1**. For cross-server DM problems, verify every participating server is running 4.6.1 and has matching relay configuration.
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-## Web page or API does not open
+## 35. Troubleshooting Quick Reference
 
-Check:
+### Page Does Not Open
 
-- `enabled: true`
-- `http.host` / `http.port`
-- Port 8899 conflicts
-- Firewall rules
-- Reverse-proxy upstream/path
-- `standalone-web.enabled: true` when testing `/chat`
+- Confirm `enabled: true`
+- Check `http.host` and `http.port`
+- Check for a port conflict
+- Confirm reverse-proxy upstream points to `127.0.0.1:8899`
+- Enable `standalone-web.enabled` when a standalone page is required
 
-Behind a local HTTPS proxy, verify BMChat is actually listening on `127.0.0.1:8899`.
+### No BlueMap Chat Button
 
-## BlueMap chat panel is missing
+- Enable `web-addon.auto-install`
+- Enable `web-addon.auto-patch-webapp-conf`
+- Check BlueMap paths
+- Read installation/patch log messages
+- Run `/bluemap reload`
+- Refresh browser cache
 
-Check:
+### Login Fails
 
-- `web-addon.auto-install: true`
-- `web-addon.auto-patch-webapp-conf: true`
-- BlueMap web root/webapp config paths
-- Addon install/patch messages in the server log
-- `/bluemap reload`
-- Browser hard refresh/cache
+- Check HTTPS domain and cookie path
+- Confirm link code expiration
+- Check login lockout logs
+- Verify `auth.password-login`
+- Check administrator IP restrictions
 
-## Web chat does not reach Minecraft
+### Web Chat Does Not Reach Game
 
-Check `chat.send-web-chat-to-game` and any other chat-format/bridge plugin that may replace or cancel output. For remote messages, also check `server-relay.delivery.game`.
+- Set `chat.send-web-chat-to-game: true`
+- Confirm players are online
+- Check chat-format plugin conflicts
+- For relay messages, confirm `server-relay.delivery.game: true`
 
-## Minecraft chat does not appear on the web
+### Game Chat Does Not Reach Web
 
-Check `chat.broadcast-ingame-chat-to-web` and whether another plugin cancels or exclusively handles the final chat event.
+- Set `chat.broadcast-ingame-chat-to-web: true`
+- Check player permissions and event cancellation
+- Check whether another chat plugin exclusively consumes the event
 
-## Reply click does not work
+### Reply Click Does Not Work
 
-Check the `reply.game-click` settings. URL fragments intentionally keep `OPEN_URL` behavior rather than being replaced by a reply action.
+- Enable `reply.game-click.enabled`
+- For local game messages, enable `local-game-chat`
+- Check chat-format plugin conflicts
+- URL parts opening a link instead of replying is expected
 
-## Remote DM goes to a local same-name/same-UUID player
+### Emoji Token Is Shown as Text
 
-BlueMapWebChat 4.6.1 routes remote recipients by server ID + UUID.
+- Confirm the BMChat emoji file exists
+- Check ImageEmojis-Bero shared folder and permission
+- Enable `replaceInCommands`
+- Run `/emojis reload` and `/emojis update`
+- Confirm matching emoji files on every relay server
 
-1. Verify every participating server is running BlueMapWebChat 4.6.1.
-2. Verify each `server-relay.server-id` is unique.
-3. Verify the clicked message carries the correct origin server ID.
-4. Hard-refresh the browser after replacing web assets.
+### Relay Returns 403
 
-## DM session appears only on the sending server
+- Compare receiver `peers[].id` with sender `server-id`
+- Reload the receiving server too
+- Check the active-peer log
 
-Check the receiving server and relay configuration first.
+### Relay Returns 401
 
-- Verify **all** participating servers are running BlueMapWebChat 4.6.1.
-- Fully restart servers after updating the plugin.
-- Check peer IDs, peer URL, and shared secret.
-- Check the receiving server log for relay authentication or routing errors.
+- Compare the actual effective secrets
+- Confirm the proxy does not modify body or HMAC headers
+- Check server clock synchronization
 
-## Remote DM name contains duplicate tags such as `[Main] [server1]`
+### Discord Prefixes Are Duplicated
 
-BlueMapWebChat 4.6.1 keeps the routing ID and friendly server name separate. If duplicate labels remain:
+- Confirm every server runs the same fixed build
+- Check for another plugin reposting relay messages
+- Keep `game-to-discord: false` when DiscordSRV already forwards game chat
 
-- Confirm every participating server runs BlueMapWebChat 4.6.1.
-- Restart after JAR replacement.
-- Hard-refresh browser assets.
+### Web Push Does Not Work
 
-## Remote DM dialog does not show the server until after sending
+- Confirm HTTPS
+- Check notification permission
+- Check Service Worker and Push API support
+- On iOS, use an installed Home Screen web app
+- Check VAPID subject and key files
 
-BlueMapWebChat 4.6.1 labels a remote recipient immediately in the DM dialog, e.g. `[Main] PlayerName`. If not:
+## Installation troubleshooting reference
 
-- Verify the current JAR was loaded after a restart.
-- Run `/bluemap reload` if needed.
-- Hard-refresh the browser.
+## Requirements
 
-## Server relay: `403 unknown_peer`
+- Bukkit/Spigot/Paper-compatible server or compatible fork
+- Java 17 or newer for build/runtime
+- BlueMap plugin and a working BlueMap webroot
+- The chat API port must be reachable by the browser. Default: `8899/tcp`
+- DiscordSRV is optional and only needed when enabling the Discord bridge
 
-The receiving server must have an enabled peer whose `id` exactly matches the sender's `server-id`.
+## Build
 
-## Server relay: `401 bad_signature`
-
-Check effective secrets on both ends, request body/header preservation by the proxy, and whether a per-peer secret overrides the shared secret.
-
-## Server relay: `401 expired_request`
-
-System clocks differ by more than `max-clock-skew-seconds`. Fix NTP/time synchronization.
-
-## Login problems
-
-Check link-code expiry, password-login settings, brute-force lock state, cookie/domain/HTTPS behavior, and admin source-IP restrictions.
-
-## Client IP is always the proxy address
-
-Configure `http.trusted-proxies` for the actual proxy IP/CIDR. Do not broadly trust Internet sources.
-
-## Emoji token appears as text
-
-Web side:
-
-- Check `emoji.enabled` and the BlueMapWebChat emoji file path.
-
-Minecraft side:
-
-- Check ImageEmojis-Bero, current resource pack, permissions, and `/emojis reload` / `/emojis update`.
-- For remote relay, synchronize the same pack/name files to receiving servers.
-
-Picker-specific issues: [ImageEmojis Client Picker](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/ImageEmojis-Client-Picker).
-
-## Upload fails
-
-Check role permissions, extension allowlist, file/total size limits, per-minute limit, filesystem write permission, and reverse-proxy forwarding of the upload path.
-
-## Web Push fails
-
-Check HTTPS, browser notification permission, Service Worker/Push API support, VAPID configuration, and on iOS/iPadOS the Home Screen-installed PWA requirement.
-
-## Update notice does not appear
-
-Check:
-
-```yaml
-update-check:
-  enabled: true
+```bash
+mvn clean package
 ```
 
-Also verify Modrinth is reachable and the player has `bluemapwebchat.update.notify` (OP by default).
+Output:
 
-## Configuration change seems ignored
+```text
+target/BlueMapWebChat-4.7.0.jar
+```
 
-- Config only: `/bmchat reload`
-- JAR replacement: server restart
-- BlueMap web assets: `/bluemap reload`
-- Browser JS/CSS: hard refresh
+## Install or upgrade
 
-## Useful information for a bug report
+1. Stop the Minecraft server.
+2. Replace the old BlueMapWebChat jar in `plugins/` with the new jar.
+3. Start the server.
+4. Check `plugins/BlueMapWebChat/config.yml`.
+5. Run `/bmchat reload` or restart if you changed important paths.
+6. Run `/bluemap reload` if BlueMap does not pick up webapp changes automatically.
+7. Hard-refresh the browser.
 
-Provide:
+## Verify web addon registration
 
-- Exact BlueMapWebChat JAR/checksum
-- Relevant config blocks with secrets/passwords removed
-- `logs/latest.log` around the failure
-- Logs from both servers for relay/DM issues
-- HTTP status code for relay/API failures
-- Browser Console/Network errors for web UI issues
-- Loader/Minecraft/client-mod versions for ImageEmojis Picker issues
+```bash
+grep -R "bluemap-web-chat" -n /opt/minecraft/server/plugins/BlueMap/webapp.conf
+```
+
+The entries should include the current version query, for example:
+
+```text
+addons/bluemap-web-chat/config.js?v=4.7.0-<cache-token>
+addons/bluemap-web-chat/chat.js?v=4.7.0-<cache-token>
+addons/bluemap-web-chat/chat.css?v=4.7.0-<cache-token>
+```
+
+Also verify the actual web files were updated:
+
+```bash
+find /opt/minecraft/server -path "*addons/bluemap-web-chat/chat.js" -printf "%p  %TY-%Tm-%Td %TH:%TM\n"
+```
+
+## BlueMap webroot mismatch
+
+If `/api/config` works but the chat panel does not appear, BlueMap may be serving a different webroot than the one configured in BlueMapWebChat.
+
+Check BlueMap's `webapp.conf` and make sure these match your setup:
+
+```yaml
+web-addon:
+  bluemap-web-root: "bluemap/web"
+  bluemap-webapp-conf: "plugins/BlueMap/webapp.conf"
+  addon-path: "addons/bluemap-web-chat"
+```
+
+## Browser cache
+
+When testing web UI changes, open DevTools, enable **Network -> Disable cache**, then hard-refresh the page.
+
+You can also check the loaded version in the console:
+
+```js
+[...document.scripts]
+  .filter(s => s.src.includes("bluemap-web-chat"))
+  .map(s => s.src)
+```
+
+## BlueMap still loads an older addon version
+
+If BlueMap still loads an older BlueMapWebChat addon version after updating, run `/bmchat reload` once more or restart the server, then hard-refresh the browser.
+
+## HTTPS reverse proxy
+
+For public servers, use HTTPS through Caddy or nginx. See:
+
+- `docs/CADDY_HTTPS_EN.md` and `examples/caddy/Caddyfile`
+- `docs/NGINX_HTTPS_EN.md` and `examples/nginx/bluemapwebchat.conf`

@@ -1,32 +1,40 @@
-# Notifications, Web Push, and Update Notices
+# Notifications Web Push
 
-## Browser notifications
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-Users can configure normal web notification behavior in the chat UI when supported by their browser and allowed by server settings.
-
-## Web Push
-
-Web Push requires a secure browser context in normal public use. Review the `web-push` block and configure VAPID-related settings if you want background push notifications.
-
-On iOS/iPadOS, use the standalone page added to the Home Screen and opened as a web app; push behavior in a normal browser tab is more limited.
-
-## Update checker
-
-The public config intentionally exposes only one compact switch:
+## 23. Browser Notifications and Web Push
 
 ```yaml
-update-check:
+notifications:
   enabled: true
+  only-when-hidden: true
+  notify-normal-chat: true
+  notify-dm: true
+  notify-group-chat: true
+  notify-mentions: true
+  notify-replies: true
+  notify-system: true
+  notify-keywords: true
+  notify-own-messages: true
+  show-message-preview: true
 ```
 
-BlueMapWebChat checks Modrinth for a newer stable release using built-in defaults for interval, release channel, administrator join delay, and download links.
+Users can further restrict allowed notification types per browser. A server-side `false` cannot be overridden by the user. The browser-local notification inbox keeps recent events, and notification clicks can navigate to a public message, reply, DM thread, or group room when a target is available.
 
-Operators with this permission receive join notices when an update is available:
+Web Push:
 
-```text
-bluemapwebchat.update.notify
+```yaml
+web-push:
+  vapid-public-key: ""
+  vapid-private-key: ""
+  subject: "mailto:admin@example.com"
+  notification-title: ""
+  ttl-seconds: 300
 ```
 
-Default: OP.
+When VAPID keys are empty, the plugin creates persistent keys. Use a real administrator email or site URL for `subject`.
 
-An update-check network failure does not prevent the Minecraft server or BlueMapWebChat from starting.
+Platform notes:
+
+- Android and desktop browsers: supported when HTTPS and Push API are available
+- iOS/iPadOS: usually requires opening an installed Home Screen web app

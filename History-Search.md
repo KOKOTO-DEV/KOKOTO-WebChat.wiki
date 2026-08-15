@@ -1,0 +1,41 @@
+# History Search
+
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+## 9. History and Search
+
+SQLite is the recommended storage backend.
+
+```yaml
+chat:
+  history-storage: "sqlite"
+  history-sqlite-file: "history.db"
+  history-retention-days: 5
+  history-size: 0
+  history-page-size: 80
+```
+
+Storage modes:
+
+- `sqlite`: recommended for search and long-running servers
+- `jsonl`: legacy single-file persistence
+- `memory`: history is lost at server restart
+
+`history-retention-days: 0` disables age cleanup. `history-size: 0` disables count cleanup.
+
+Optional one-time JSONL import when the SQLite database is empty:
+
+```yaml
+chat:
+  history-sqlite-migrate-jsonl: true
+```
+
+Search:
+
+```yaml
+search:
+  enabled: true
+  result-limit: 50
+```
+
+Search filters include message text, sender, date/time range, source, and whether system/event messages are included. Selecting a result loads surrounding history and jumps to the message. Very large result limits increase database, memory, and response-size costs.

@@ -1,5 +1,7 @@
 # ImageEmojis Client Picker
 
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
 The ImageEmojis Picker is an **optional client-side companion mod** for ImageEmojis-Bero. BlueMapWebChat itself does not require the client mod. Players without it can still receive/render server emoji through ImageEmojis-Bero and can use `/emojis list`; the picker only improves selection and insertion UX.
 
 ## Supported build families
@@ -44,7 +46,7 @@ assets/imageemojis/emojis.json
 
 inside the **active server resource pack**. This is important: the client mod does not maintain a separate hard-coded emoji list. It follows the exact tokens and glyphs supplied by the server.
 
-For BlueMapWebChat integration, see [ImageEmojis-Bero](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/ImageEmojis-Bero).
+For BlueMapWebChat integration, see [Uploads Emojis Previews](Uploads-Emojis-Previews).
 
 ## Using the picker
 

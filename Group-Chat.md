@@ -1,42 +1,50 @@
 # Group Chat
 
-## Enable group chat
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+## 16. Group Chat
 
 ```yaml
 group-chat:
   enabled: true
+  allow-web-send: true
+  allow-public-rooms: true
+  allow-room-passwords: true
+  retention-days: 30
+  max-messages-per-room: 1000
+  max-message-length: 500
+  max-rooms-per-user: 20
+  max-members-per-room: 50
+  max-room-name-length: 32
+  invite-expire-hours: 72
+  sqlite-file: "group-messages.db"
 ```
 
-Group chat uses its own persistent store and is independent from 1:1 DMs.
+Web features include public/private room creation, optional room passwords stored as PBKDF2 hashes, invites, accept/reject, leave, hide/restore, room settings, unread tracking, per-user message hiding, member kick/block/unblock, and ownership transfer.
 
-## Supported web features
+Every group message shows its recipient read state. The number is the count of current room members who were already members when the message was sent and have not yet read it; the message sender is not a recipient. When the unread-recipient count reaches zero, the number changes to `✓`. Normal successful delivery itself is not labeled.
 
-Depending on permissions and room state, users can:
-
-- Create public or private rooms
-- Set an optional room password
-- Invite known players
-- Accept or decline invitations
-- Leave or hide rooms
-- Restore hidden rooms
-- Edit room settings
-- Kick or ban members
-- Unban members
-- Transfer room ownership
-- Send retained room messages
-
-Public rooms appear in the room list. Private rooms are invite-only. Passwords are stored as PBKDF2 hashes rather than plain text.
-
-## Storage
-
-Default storage file:
+Game commands:
 
 ```text
-plugins/BlueMapWebChat/group-messages.db
+/bmchat group
+/bmchat group list
+/bmchat group rooms
+/bmchat group <room|id> <message>
+/bmchat group send <room|id> <message>
+/bmchat group read <room|id> [pageSize]
+/bmchat group next
+/bmchat group prev
 ```
 
-`group-chat.retention-days: 0` means no time-based expiry. `group-chat.max-messages-per-room: 0` disables count-based cleanup.
+Alias:
 
-## Scope
+```text
+/bmchat gc ...
+```
 
-The current 4.6.1 implementation is primarily web-first. Consult the live [Default Config](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Default-Config) and current plugin commands rather than assuming every room-management action is available from Minecraft chat.
+Permission:
+
+```text
+bluemapwebchat.group
+```

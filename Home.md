@@ -1,50 +1,28 @@
-# BlueMapWebChat
+# BlueMapWebChat Wiki
 
-BlueMapWebChat is a web chat plugin for Bukkit/Paper/Spigot-compatible Minecraft servers. It can run inside BlueMap as an addon, as a standalone web chat served by the plugin, or in both modes at the same time.
+> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-> **This Wiki documents BlueMapWebChat 4.6.1.** If you use cross-server DMs, every participating BlueMapWebChat server must run **version 4.6.1**.
+BlueMapWebChat is a server-side web chat plugin for Bukkit/Paper/Spigot-compatible Minecraft servers. It can run as a BlueMap addon, as a standalone web chat, or in both modes together.
 
-## Downloads
+## 4.7.0 highlights
 
-- [Modrinth](https://modrinth.com/plugin/bluemapwebchat)
-- [CurseForge](https://www.curseforge.com/minecraft/bukkit-plugins/bluemapwebchat)
-- [GitHub](https://github.com/KOKOTO-DEV/BlueMapWebChat)
+- Conservative Minecraft support baseline expanded to **1.18 through 26.2** with Java 17 bytecode and `api-version: '1.18'`.
+- Administrator custom-emoji picker supports **multi-file selection with immediate sequential upload**, following the same hidden-input handoff as normal chat file upload.
+- New configurable `message-tokens` processor. English aliases are supplied by default, while administrators can add or replace aliases in any language.
+- `:enter:` / `:newline:` / `:nextline:` / `:linebreak:` / `:br:` insert a new line.
+- `:blankline:` / `:emptyline:` / `:paragraphbreak:` insert an empty line; `:tab:` / `:indent:` insert configured spaces.
+- Printable custom substitutions such as `:separator:` can be defined by administrators. Unknown tokens are preserved for custom emoji compatibility.
+- Existing configs keep their values and custom comments, while known top-level blocks are reordered to the bundled 4.7.0 layout on startup/reload; a full `config-reference-4.7.0.yml` and readable migration diff remain available for review.
 
-## Main features
+## Core features
 
-- Two-way Minecraft game ↔ web public chat
-- BlueMap embedded addon and standalone web chat
-- Account linking, password login, guest chat, captcha, and moderation
-- Search, replies, pinned messages, previews, and uploads
-- Persistent 1:1 DMs and group chat
-- Server-to-server public chat and exact cross-server DM routing
-- Integration with game `/w`, `/msg`, `/tell`, and compatible whisper aliases
-- Optional read-only administrator DM audit for incident handling
-- Custom emoji and ImageEmojis-Bero integration
-- Optional ImageEmojis client-side emoji picker for Fabric/Quilt, NeoForge, and Forge
+- Bidirectional Minecraft ↔ web public chat
+- Persistent direct messages and group rooms
+- Multi-server signed relay
+- Replies, pins, search, uploads, rich previews, custom emoji
 - DiscordSRV integration
-- Browser notifications, Web Push, and a compact Modrinth update checker
-- Built-in UI languages: en-US, ko-KR, ja-JP, zh-CN
+- Browser notifications / Web Push
+- Guest chat and linked Minecraft accounts
+- Administrator/moderator tools, optional read-only private-chat audit
 
-## Start here
-
-1. Read [Installation](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Installation).
-2. Choose a deployment pattern in [Quick Start](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Quick-Start).
-3. Review `plugins/BlueMapWebChat/config.yml`, then set `enabled: true`.
-4. For an Internet-facing server, use HTTPS as described in [Web Hosting and HTTPS](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Web-Hosting-HTTPS).
-5. See [Web Chat Usage](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Usage) and [Commands and Permissions](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Commands-Permissions) for normal operation.
-6. If something fails, check [Troubleshooting](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Troubleshooting).
-
-## Default locations
-
-| Item | Default |
-|---|---|
-| HTTP port | `8899` |
-| API path | `/api` |
-| Standalone page | `/chat` |
-| Main config | `plugins/BlueMapWebChat/config.yml` |
-| Public history DB | `plugins/BlueMapWebChat/history.db` |
-| Direct-message DB | `plugins/BlueMapWebChat/direct-messages.db` |
-| Group-chat DB | `plugins/BlueMapWebChat/group-messages.db` |
-
-The complete commented default configuration is available at [Default Config](https://github.com/KOKOTO-DEV/BlueMapWebChat/wiki/Default-Config).
+Use the sidebar for the complete operating and configuration reference.
