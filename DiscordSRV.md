@@ -1,6 +1,6 @@
 # DiscordSRV
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 25. DiscordSRV Integration
 
@@ -9,7 +9,7 @@ discordsrv:
   enabled: true
   channel: "global"
   web-to-discord: true
-  game-to-discord: false
+  game-relay-mode: "discordsrv"
   discord-to-web: true
   ignore-bot-messages: true
   suppress-game-echo: true
@@ -21,12 +21,12 @@ discordsrv:
   append-game-emoji-links: true
   max-emoji-links-per-message: 4
   web-to-discord-format: "[{server}] [Web] {sender}: {message}"
-  game-to-discord-format: "[{server}] {sender}: {message}"
+  game-relay-format: "[{server}] {sender}: {message}"
   discord-to-web-sender-format: "Discord:{sender}"
   discord-to-web-message-format: "{message}"
 ```
 
-If DiscordSRV already relays normal Minecraft chat, keep BMChat `game-to-discord: false` to avoid duplicate posts.
+If DiscordSRV already relays normal Minecraft chat, keep KWC `game-relay-mode: "discordsrv"` to avoid duplicate posts. KWC scans the `:emoji:` token text in DiscordSRV's actual Discord game post and passes it through the same registered token-to-link routine used by web→Discord. The early Minecraft chat fingerprint is only for origin-server attribution in shared channels; game glyphs are not used as Discord conversion input.
 
 When multiple servers share one Discord channel:
 
@@ -44,3 +44,7 @@ discordsrv:
     preview-enabled: true
     preview-max-length: 120
 ```
+
+## Administrator keyword alerts
+
+5.0.0 adds server-wide administrator keyword alerts under `admin-alerts.discord.*`. KWC owns matching, source scopes, mention policy, formatting and duplicate suppression. DiscordSRV is used only for its authenticated JDA connection and logical Channels mapping. Web Admin exposes one alert-channel selector with logical channel names; the backing numeric ID is not shown unless the configuration is ID-only. Empty `admin-alerts.discord.channel` reuses `discordsrv.channel`. Discord-origin messages are never re-alerted; DM and group scopes are off by default.

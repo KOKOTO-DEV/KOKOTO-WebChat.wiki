@@ -1,6 +1,6 @@
 # History Search
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 9. History and Search
 
@@ -22,6 +22,8 @@ Storage modes:
 - `memory`: history is lost at server restart
 
 `history-retention-days: 0` disables age cleanup. `history-size: 0` disables count cleanup.
+
+On startup KWC validates an existing SQLite history database before serving it. If integrity validation fails, the DB/WAL/SHM set is preserved in a timestamped `history.db.corrupt-*` directory and a fresh history database is created. WAL/SHM files left without a usable main DB are isolated the same way.
 
 Optional one-time JSONL import when the SQLite database is empty:
 

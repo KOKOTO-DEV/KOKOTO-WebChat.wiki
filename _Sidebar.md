@@ -1,4 +1,4 @@
-# BlueMapWebChat 4.7.0
+# KOKOTO WebChat 5.0.0
 
 - [Home](Home)
 - [Installation](Installation)
@@ -24,3 +24,5 @@
 - [Backup Maintenance](Backup-Maintenance)
 - [Updates Migration](Updates-Migration)
 - [Troubleshooting](Troubleshooting)
+
+- [[Architecture-5.0.0]]

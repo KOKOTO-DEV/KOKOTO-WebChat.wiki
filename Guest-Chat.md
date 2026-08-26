@@ -1,6 +1,6 @@
 # Guest Chat
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 12. Guest Chat and Captcha
 
@@ -14,7 +14,9 @@ guest:
   block-player-name-spoofing: true
 ```
 
-`block-player-name-spoofing` prevents guests from using known player names. Add protected administrative names to `blocked-names`.
+`allow-custom-name: true` accepts Unicode letters and numbers, spaces, `_`, and `-`, so guest names can use Korean, Japanese, Chinese, Latin, and other writing systems. Leading/trailing spaces are removed, repeated Unicode space separators are normalized to one regular space, and tabs/newlines/control characters or other symbols are discarded. Custom guest names remain limited to 16 Unicode code points.
+
+`block-player-name-spoofing` prevents guests from using real usernames or known display/custom names. The comparison always also checks the color/format-code-stripped form, even when `player-display.strip-colors: false`, so a colored player name cannot be copied by a guest using its plain visible text. Add protected administrative names to `blocked-names`.
 
 Captcha:
 
@@ -29,9 +31,9 @@ captcha:
 Guest/IP moderation commands:
 
 ```text
-/bmchat guest mute guest <name> [minutes] [reason]
-/bmchat guest mute ip <address> [minutes] [reason]
-/bmchat guest unmute guest <name>
-/bmchat guest unmute ip <address>
-/bmchat guest list
+/kchat guest mute guest <name> [minutes] [reason]
+/kchat guest mute ip <address> [minutes] [reason]
+/kchat guest unmute guest <name>
+/kchat guest unmute ip <address>
+/kchat guest list
 ```

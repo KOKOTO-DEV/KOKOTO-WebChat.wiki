@@ -1,6 +1,6 @@
 # Notifications Web Push
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 23. Browser Notifications and Web Push
 
@@ -15,11 +15,10 @@ notifications:
   notify-replies: true
   notify-system: true
   notify-keywords: true
-  notify-own-messages: true
   show-message-preview: true
 ```
 
-Users can further restrict allowed notification types per browser. A server-side `false` cannot be overridden by the user. The browser-local notification inbox keeps recent events, and notification clicks can navigate to a public message, reply, DM thread, or group room when a target is available.
+Since 5.0.0, signed-in users store notification-type and keyword choices at account level, so the same choices are reused across browsers/devices; guests remain browser-local. A server-side `false` cannot be overridden by the user. Web Push endpoints remain device-local. When the current device already has an active KWC Web Push subscription, the live page suppresses its duplicate OS Notification while keeping the in-app notification entry and Push delivery to other devices. The browser-local notification inbox keeps recent events, and notification clicks can navigate to a public message, reply, DM thread, or group room when a target is available.
 
 Web Push:
 

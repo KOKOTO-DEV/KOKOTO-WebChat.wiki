@@ -1,6 +1,6 @@
 # Administration Security
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 28. Administrator and Moderator Features
 
@@ -52,7 +52,7 @@ audit:
   directory: "audit"
 ```
 
-Administrative actions are appended to dated files under `plugins/BlueMapWebChat/audit` by default. Audit records are not displayed in the web UI.
+Administrative actions are appended to dated files under `plugins/KOKOTO-WebChat/audit` by default. Audit records are not displayed in the web UI.
 
 ## Operations security
 
@@ -60,7 +60,7 @@ This document summarizes settings to review for public deployments or HTTPS reve
 
 ## Recommended public deployment
 
-For public servers, keep the BlueMapWebChat HTTP server behind Caddy/Nginx instead of exposing it directly.
+For public servers, keep the KOKOTO WebChat HTTP server behind Caddy/Nginx instead of exposing it directly.
 
 ```yaml
 http:
@@ -81,7 +81,7 @@ For direct HTTP use, keep `trusted-proxies: []`. In that mode, client-supplied `
 When `http.log-client-ip-resolution: true` is enabled, the plugin writes lines like this to the server console and Minecraft server log:
 
 ```text
-[BlueMapWebChat] Client IP resolved: socket=127.0.0.1, trustedProxy=true, xForwardedFor=203.0.113.10, result=203.0.113.10, path=/api/config
+[KOKOTO WebChat] Client IP resolved: socket=127.0.0.1, trustedProxy=true, xForwardedFor=203.0.113.10, result=203.0.113.10, path=/api/config
 ```
 
 Where to check:
@@ -163,3 +163,8 @@ The following areas are intentionally left unchanged for stability:
 ```
 
 Previous experiments in these areas caused pinned-state issues or repeated first-message behavior, so avoid mixing them with small security patches unless doing a larger refactor.
+
+## Filter and live Settings panels
+
+ADMIN accounts can use Web Admin **Filter** and **Settings**. Filter manages content-filter scopes, anti-evasion controls, rule CRUD, and no-send testing. Settings exposes live-safe guest/CAPTCHA, authentication/session, upload/content-filter values, 5.0.0 user-profile limits, and administrator Discord keyword-alert policy. Discord network/bot topology itself (credentials/normal relay wiring), server relay, HTTP, and map-adapter topology remain config-file only. Bukkit/NeoForge expose dedicated `kwc.admin.filter` and `kwc.admin.settings` permissions, while the main `kwc.admin` permission covers these operations for normal administrator use.
+

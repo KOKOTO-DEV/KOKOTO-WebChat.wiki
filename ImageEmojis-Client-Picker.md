@@ -1,8 +1,8 @@
 # ImageEmojis Client Picker
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-The ImageEmojis Picker is an **optional client-side companion mod** for ImageEmojis-Bero. BlueMapWebChat itself does not require the client mod. Players without it can still receive/render server emoji through ImageEmojis-Bero and can use `/emojis list`; the picker only improves selection and insertion UX.
+The ImageEmojis Picker is an **optional client-side companion mod** for ImageEmojis-Bero. KOKOTO WebChat itself does not require the client mod. Players without it can still receive/render server emoji through ImageEmojis-Bero and can use `/emojis list`; the picker only improves selection and insertion UX.
 
 ## Supported build families
 
@@ -46,7 +46,7 @@ assets/imageemojis/emojis.json
 
 inside the **active server resource pack**. This is important: the client mod does not maintain a separate hard-coded emoji list. It follows the exact tokens and glyphs supplied by the server.
 
-For BlueMapWebChat integration, see [Uploads Emojis Previews](Uploads-Emojis-Previews).
+For KOKOTO WebChat integration, see [Uploads Emojis Previews](Uploads-Emojis-Previews).
 
 ## Using the picker
 
@@ -86,7 +86,7 @@ The picker is designed to be fail-soft:
 
 A heavily customized chat mod can still change internal widgets enough that draft/cursor detection fails. In that case, test the F8 fallback and report the client log plus the chat-mod name/version.
 
-## Relationship with BlueMapWebChat
+## Relationship with KOKOTO WebChat
 
 The intended flow is:
 
@@ -96,7 +96,7 @@ Player opens picker
   -> player selects :pack/name:
   -> token is inserted/sent
   -> ImageEmojis-Bero renders it in Minecraft
-  -> BlueMapWebChat preserves the same token in web history / DM / relay
+  -> KOKOTO WebChat preserves the same token in web history / DM / relay
   -> remote receiving server maps the token to its own ImageEmojis glyph
 ```
 

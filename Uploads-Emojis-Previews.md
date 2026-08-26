@@ -1,6 +1,6 @@
 # Uploads Emojis Previews
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 19. File and Clipboard Uploads
 
@@ -107,8 +107,8 @@ emoji:
 File layout:
 
 ```text
-plugins/BlueMapWebChat/emojis/default/wave.png
-plugins/BlueMapWebChat/emojis/reaction/happy.gif
+plugins/KOKOTO-WebChat/emojis/default/wave.png
+plugins/KOKOTO-WebChat/emojis/reaction/happy.gif
 ```
 
 Tokens:
@@ -135,7 +135,7 @@ emoji:
 
 This preserves tokens for ImageEmojis-Bero or another game-side renderer.
 
-BMChat conversion mode:
+KWC conversion mode:
 
 ```yaml
 emoji:
@@ -152,12 +152,12 @@ Modes:
 - `label`: output only a configured label
 - `link`: output a label plus a short image URL
 
-## 22. ImageEmojis-Bero 1.9.0 Integration
+## 22. ImageEmojis-Bero 1.9.x Integration
 
 Recommended ImageEmojis-Bero settings:
 
 ```yaml
-emojisFolder: "/BlueMapWebChat/emojis"
+emojisFolder: "/KOKOTO-WebChat/emojis"
 templateFormat: ":<emoji>:"
 replaceInCommands: true
 ```
@@ -168,9 +168,9 @@ Player permission:
 imageemojis.use
 ```
 
-`replaceInCommands: true` is required for token conversion inside `/bmchat reply`, `/bmchat dm`, and `/bmchat group`.
+`replaceInCommands: true` is required for token conversion inside `/kchat reply`, `/kchat dm`, and `/kchat group`.
 
-In a relay deployment, every server must have matching pack and file names. BlueMapWebChat preserves canonical tokens in web history and relay payloads, then uses the receiving server's runtime token-to-glyph map for Minecraft output.
+In a relay deployment, every server must have matching pack and file names. KOKOTO WebChat preserves canonical tokens in web history and relay payloads, then uses the receiving server's runtime token-to-glyph map for Minecraft output.
 
 Recommended refresh order after emoji changes:
 
@@ -184,3 +184,13 @@ Reconnect if the resource pack must be refreshed. See `IMAGEEMOJIS_BERO_1_9_0_EN
 ## Administrator Multi-file Emoji Upload
 
 In 4.7.0 the emoji manager deliberately follows the same file-picker handoff as normal chat upload: the visible upload control opens a hidden `<input type="file" multiple>`, and the selected files are copied/cleared from the native input and uploaded immediately. There is no second upload-confirmation button. Files are sent sequentially through the existing single-file endpoint, preserving extension/size checks, total quota, unique-name handling, audit logging, and PNG-sidecar generation for GIF/JPG/JPEG/WEBP originals.
+
+## Original upload filenames
+
+`upload.filename-mode` is `random` by default. Set it to `original` to preserve safe Unicode source filenames for new regular uploads. Unsafe path/control/filesystem characters are sanitized, existing uploads are not renamed, and name collisions use `-2`, `-3`, ... suffixes without overwriting an existing file. The option is also available in Web Admin **Settings** and `/kchat settings`.
+
+
+
+## SimpleNicks-Bero integration
+
+SimpleNicks-Bero affects player names rather than uploads. On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to show the nickname stored in Bukkit's display name. See [`docs/SIMPLENICKS_BERO_EN.md`](../docs/SIMPLENICKS_BERO_EN.md) and the [SimpleNicks-Bero fork](https://github.com/KOKOTO-DEV/SimpleNicks-Bero).

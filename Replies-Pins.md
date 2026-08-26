@@ -1,6 +1,6 @@
 # Replies Pins
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 14. Public Message Replies
 
@@ -19,22 +19,22 @@ reply:
     text: "↪ [Reply] "
 ```
 
-Clicking a non-URL part of a BMChat-rendered Minecraft message suggests:
+Clicking a non-URL part of a KWC-rendered Minecraft message suggests:
 
 ```text
-/bmchat reply <messageId> 
+/kchat reply <messageId> 
 ```
 
 Send a reply with:
 
 ```text
-/bmchat reply <messageId> <message>
+/kchat reply <messageId> <message>
 ```
 
 Permission:
 
 ```text
-bluemapwebchat.reply
+kwc.reply
 ```
 
 `local-game-chat: true` replaces local game chat display with an equivalent clickable component. Disable it if another chat-format plugin must own final rendering. Web-to-game and relay replies continue to work when it is disabled.

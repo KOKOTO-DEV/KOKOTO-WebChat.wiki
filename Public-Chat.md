@@ -1,6 +1,6 @@
 # Public Chat
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 8. Public Chat
 
@@ -47,7 +47,7 @@ Normal text and URL-oriented messages can use different limits. `0` means unlimi
 
 ### 8.5 Message Tokens
 
-BlueMapWebChat 4.7.0 can replace administrator-configured `:alias:` tokens before messages are stored or relayed. The built-in alias names are English-only defaults, but aliases can be replaced or extended in any language.
+KOKOTO WebChat 5.0.0 can replace administrator-configured `:alias:` tokens before messages are stored or relayed. The built-in alias names are English-only defaults, but aliases can be replaced or extended in any language.
 
 Default controls:
 
@@ -57,7 +57,9 @@ Default controls:
 
 Unknown tokens are left unchanged, so ImageEmojis/custom emoji tokens continue to work. Backslash escape forms such as `:\n:` are not supported. Printable custom replacements can also be configured, for example `:separator:` → `────────────`.
 
-For Minecraft output, ordinary CR/LF characters still follow the existing one-line flattening behavior. Only line breaks produced by configured `newline` / `blank-line` aliases are carried through the sanitizer and emitted as explicit Minecraft chat lines at final delivery, so `:enter:` works without changing the treatment of arbitrary pasted newlines. For server-relayed game output, the receiving BlueMapWebChat server must also have the same 4.7.0 token-line delivery support; an older receiver flattens the normal relayed LF.
+For Minecraft output, ordinary CR/LF characters still follow the existing one-line flattening behavior. Only line breaks produced by configured `newline` / `blank-line` aliases are carried through the sanitizer and emitted as explicit Minecraft chat lines at final delivery, so `:enter:` works without changing the treatment of arbitrary pasted newlines. For server-relayed game output, the receiving KOKOTO WebChat server must also have the same 4.7.0 token-line delivery support; an older receiver flattens the normal relayed LF.
+
+YAML list settings accept both inline form (`aliases: [bullet, arrow]`) and block form (`aliases:` followed by `- bullet`). Use normal ASCII spaces for indentation; tabs and full-width spaces are invalid YAML indentation. `/kchat reload` validates `config.yml` before stopping live services, so an invalid edit is rejected while the previous running configuration and UI language remain active.
 
 ```yaml
 message-tokens:
@@ -74,3 +76,8 @@ message-tokens:
 ```
 
 The server-side processor is shared by normal chat, direct messages, group chat, supported Minecraft command/chat paths, and relayed messages, so the stored/relayed content contains the resolved line breaks or printable replacement text.
+
+## Content filter
+
+KWC 5.0.0 applies one shared filter to game-origin and web-origin public chat, with the same engine available for group chat and optional DM. Bulk filter words can be stored as UTF-8 `filter-lists/*.txt` files, one word per line; blank lines and `#` comments are ignored. Each list defaults to Block, and Web Admin can switch it to Filter mode to mask matches with `content-filter.mask.text`. Custom `content-filter.rules` in `config.yml` remain available for block/mask/replace behavior, shared or random replacement candidates, and per-word mappings. Unicode-aware compact/interleave matching catches spacing, punctuation, compatibility characters, and bounded inserts such as `욕1설`. Registered KWC emoji tokens are protected from block/filter matching; an unregistered token-shaped string such as `:fake:` remains ordinary filterable text. Manage list files and custom rules in Web Admin **Filter** or use `/kchat filter ...` for custom-rule operational changes.
+

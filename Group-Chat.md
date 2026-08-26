@@ -1,6 +1,6 @@
 # Group Chat
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 16. Group Chat
 
@@ -27,24 +27,24 @@ Every group message shows its recipient read state. The number is the count of c
 Game commands:
 
 ```text
-/bmchat group
-/bmchat group list
-/bmchat group rooms
-/bmchat group <room|id> <message>
-/bmchat group send <room|id> <message>
-/bmchat group read <room|id> [pageSize]
-/bmchat group next
-/bmchat group prev
+/kchat group
+/kchat group list
+/kchat group rooms
+/kchat group <room|id> <message>
+/kchat group send <room|id> <message>
+/kchat group read <room|id> [pageSize]
+/kchat group next
+/kchat group prev
 ```
 
 Alias:
 
 ```text
-/bmchat gc ...
+/kchat gc ...
 ```
 
 Permission:
 
 ```text
-bluemapwebchat.group
+kwc.group
 ```

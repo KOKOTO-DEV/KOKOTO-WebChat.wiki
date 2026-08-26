@@ -1,6 +1,6 @@
 # Commands Permissions
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 27. Web Console Command Panel
 
@@ -36,62 +36,67 @@ commands:
 User commands:
 
 ```text
-/bmchat auth <code>
-/bmchat password <newPassword>
-/bmchat dm
-/bmchat dm list [pageSize]
-/bmchat dm unread [pageSize]
-/bmchat dm <player> <message>
-/bmchat dm read <player> [pageSize]
-/bmchat dm next
-/bmchat dm prev
-/bmchat dm hide <messageId>
-/bmchat reply <messageId> <message>
-/bmchat group list
-/bmchat group <room> <message>
-/bmchat group send <room> <message>
-/bmchat group read <room> [pageSize]
-/bmchat group next
-/bmchat group prev
+/kchat auth <code>
+/kchat password <newPassword>
+/kchat status
+/kchat dm
+/kchat dm list [pageSize]
+/kchat dm unread [pageSize]
+/kchat dm <player> <message>
+/kchat dm read <player> [pageSize]
+/kchat dm next
+/kchat dm prev
+/kchat dm hide <messageId>
+/kchat reply <messageId> <message>
+/kchat group list
+/kchat group <room> <message>
+/kchat group send <room> <message>
+/kchat group read <room> [pageSize]
+/kchat group next
+/kchat group prev
 ```
 
 Administrator commands:
 
 ```text
-/bmchat reload
-/bmchat admin create <id>
-/bmchat admin password <id> <password>
-/bmchat admin role <id> <user|moderator|admin>
-/bmchat guest mute <guest|ip> <value> [minutes] [reason]
-/bmchat guest unmute <guest|ip> <value>
-/bmchat guest list
-/bmchat sessions
-/bmchat revoke <username>
+/kchat reload
+/kchat admin create <id>
+/kchat admin password <id> <password>
+/kchat admin role <id> <user|moderator|admin>
+/kchat guest mute <guest|ip> <value> [minutes] [reason]
+/kchat guest unmute <guest|ip> <value>
+/kchat guest list
+/kchat sessions
+/kchat revoke <username>
 ```
 
-Root aliases:
+Root alias:
 
 ```text
-/bmc
-/bluemapchat
+/kc
 ```
 
 Group alias:
 
 ```text
-/bmchat gc
+/kchat gc
 ```
 
 ## 32. Permission Reference
 
 ```text
-bluemapwebchat.auth      Link a web account
-bluemapwebchat.webchat   Use authenticated web chat
-bluemapwebchat.dm        Send and read direct messages
-bluemapwebchat.reply     Reply to public messages from Minecraft
-bluemapwebchat.group     Use group chat
-bluemapwebchat.admin     Administer the plugin
-bluemapwebchat.update.notify  Receive update notices (OP by default)
+kwc.auth      Link a web account
+kwc.webchat   Use authenticated web chat
+kwc.dm        Send and read direct messages
+kwc.reply     Reply to public messages from Minecraft
+kwc.group     Use group chat
+kwc.admin     Administer the plugin
+kwc.update.notify  Receive update notices (OP by default)
 ```
 
-User permissions are allowed by default. `bluemapwebchat.admin` and `bluemapwebchat.update.notify` default to OP.
+User permissions are allowed by default. `kwc.admin` and `kwc.update.notify` default to OP.
+
+## Content filter and live settings
+
+Administrative operational commands include `/kchat filter status|list|enable|disable|scope|add|remove|test` and `/kchat settings show|set`. Detailed multi-word replacement pools and per-word mappings are easier to edit in Web Admin **Filter**. Dedicated permissions are `kwc.admin.filter` and `kwc.admin.settings`; Bukkit `kwc.admin` includes both as children and NeoForge operator fallback follows the same administrative intent.
+

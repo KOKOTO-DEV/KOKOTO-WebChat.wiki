@@ -1,42 +1,42 @@
 # Deployment Modes
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · shared/Bukkit Java **17** baseline · Fabric/NeoForge exact targets Java **17/21/25** · Forge exact targets Java **17/21/25**
 
 ## 5. Choose a Deployment Mode
 
 ### 5.1 BlueMap Addon
 
 ```yaml
-web-addon:
-  auto-install: true
-  auto-patch-webapp-conf: true
+adapters:
+  bluemap:
+    auto-install: true
+    auto-patch-webapp-conf: true
 
-standalone-web:
-  enabled: false
+frontend:
+  standalone:
+    enabled: false
 ```
 
-The plugin installs web assets under the BlueMap web directory and updates `plugins/BlueMap/webapp.conf`. If BlueMap does not pick up the new assets, run:
-
-```text
-/bluemap reload
-```
+On Bukkit, KWC installs web assets under the BlueMap web directory and updates `plugins/BlueMap/webapp.conf`. On Fabric/NeoForge, and on Forge 26.1.2/26.2 with BlueMap 5.21+, KWC uses BlueMapAPI 2.8.0 to obtain BlueMap's web root and register the KWC scripts/styles instead of patching `webapp.conf`. When BlueMap integration is active, `/kchat reload` requests `bluemap reload light` automatically so the registration is rebuilt from the new KWC settings.
 
 ### 5.2 Standalone Only
 
 ```yaml
-web-addon:
-  auto-install: false
-  auto-patch-webapp-conf: false
+adapters:
+  bluemap:
+    auto-install: false
+    auto-patch-webapp-conf: false
 
-standalone-web:
-  enabled: true
-  path: "/chat"
+frontend:
+  standalone:
+    enabled: true
+    path: "/"
 ```
 
 Direct HTTP example:
 
 ```text
-http://server.example.com:8899/chat
+http://server.example.com:8899/
 ```
 
 ### 5.3 Embedded and Standalone Together
@@ -44,10 +44,12 @@ http://server.example.com:8899/chat
 The embedded panel and standalone page share the same accounts, history, notifications, and server-side settings.
 
 ```yaml
-web-addon:
-  auto-install: true
-  auto-patch-webapp-conf: true
+adapters:
+  bluemap:
+    auto-install: true
+    auto-patch-webapp-conf: true
 
-standalone-web:
-  enabled: true
+frontend:
+  standalone:
+    enabled: true
 ```

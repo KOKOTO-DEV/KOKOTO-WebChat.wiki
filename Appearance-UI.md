@@ -1,6 +1,6 @@
 # Appearance UI
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 7. Web UI Basics
 
@@ -17,7 +17,7 @@ Main interface areas include:
 - Notification settings
 - Moderation and administration panels
 
-Browser-specific preferences are stored in localStorage. Theme, fonts, and notification filters can differ between browsers even for the same account. The panel can be moved and resized, and its size can be remembered. A browser-local notification inbox keeps recent notification-worthy events.
+Since 5.0.0, signed-in users can store multiple visual profiles with their KWC account, so Windows/mobile/etc. can use separate theme/font/size/color/opacity/shadow/language presets. The current browser remembers only the selected profile. Window position/size, minimized state and Web Push registration remain device-local. Signed-in keyword/notification choices are account-level; guests continue to use browser-local preferences. A browser-local notification inbox keeps recent notification-worthy events.
 
 Default UI settings:
 
@@ -51,9 +51,10 @@ Supported themes:
 Standalone app naming:
 
 ```yaml
-standalone-web:
-  app-name: "Web Chat"
-  app-short-name: "Web Chat"
+frontend:
+  standalone:
+    app-name: "Web Chat"
+    app-short-name: "Web Chat"
 ```
 
 A previously installed Home Screen app may need to be reinstalled after a name change.
@@ -114,14 +115,12 @@ ui:
     enabled: true
     overscan-screens: 0.75
     min-rendered-messages: 30
-    preserve-visible-media: false
-    preserve-playing-media: true
   history-preload:
     screens: 0.7
     min-px: 200
 ```
 
-Virtual scrolling reduces browser rendering cost for long histories. Preserving more media increases memory use.
+Virtual scrolling reduces browser rendering cost for long histories. Only the current message range and a small visible guard are kept in the DOM; child content types do not receive separate retention windows.
 
 Resume refresh:
 
@@ -130,8 +129,7 @@ ui:
   resume-refresh:
     enabled: true
     min-interval-seconds: 5
-    skip-while-media-active: true
     skip-unchanged: true
 ```
 
-This refreshes missed messages after returning to a mobile or backgrounded page without unnecessarily interrupting active media.
+This refreshes missed messages after returning to a mobile or backgrounded page. Public-chat virtualization is content-type agnostic: images, video, audio, link previews, YouTube, and other iframes all use the same message-range and height-tracking rules.

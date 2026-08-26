@@ -1,6 +1,6 @@
 # Accounts Login
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 10. Account Linking and Login
 
@@ -9,13 +9,13 @@
 Generate a link code in the web UI, then run in-game:
 
 ```text
-/bmchat auth <code>
+/kchat auth <code>
 ```
 
 Permission:
 
 ```text
-bluemapwebchat.auth
+kwc.auth
 ```
 
 Related settings:
@@ -34,7 +34,7 @@ auth:
 Set a web password in-game:
 
 ```text
-/bmchat password <newPassword>
+/kchat password <newPassword>
 ```
 
 ```yaml
@@ -59,7 +59,7 @@ Permission-based automatic administrator role:
 ```yaml
 auth:
   auto-admin-from-permission: true
-  admin-permission: "bluemapwebchat.admin"
+  admin-permission: "kwc.admin"
 ```
 
 ### 10.4 Local Administrator Accounts
@@ -74,16 +74,16 @@ admin:
 Commands:
 
 ```text
-/bmchat admin create <id>
-/bmchat admin password <id> <password>
-/bmchat admin role <id> <user|moderator|admin>
+/kchat admin create <id>
+/kchat admin password <id> <password>
+/kchat admin role <id> <user|moderator|admin>
 ```
 
 ### 10.5 Session Management
 
 ```text
-/bmchat sessions
-/bmchat revoke <username>
+/kchat sessions
+/kchat revoke <username>
 ```
 
 `revoke` removes active sessions and notifies connected browser clients that authentication expired.
@@ -109,3 +109,8 @@ admin:
 ```
 
 An empty list allows all addresses. Public administrator accounts should use HTTPS and strong passwords.
+
+## Changing existing session lifetime
+
+`auth.remember-session-days` applies to USER/MODERATOR sessions and `admin.admin-session-expire-hours` applies independently to ADMIN sessions. Changing either setting through Web Admin **Settings**, `/kchat settings`, or `config.yml` followed by startup/reload recalculates existing affected sessions from their original creation time. `0` means unlimited for both USER/MODERATOR and ADMIN session lifetime settings. Already-expired sessions are never resurrected; sessions older than a newly shortened lifetime expire immediately.
+

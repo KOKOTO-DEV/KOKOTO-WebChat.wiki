@@ -1,8 +1,8 @@
 # Server Relay
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-`server-relay` connects the public chat of multiple BlueMapWebChat servers. Game, linked web-user, and guest messages can be delivered to the remote server's web chat and Minecraft chat while preserving message IDs, replies, sender identity, and the originating server.
+`server-relay` connects the public chat of multiple KOKOTO WebChat servers. Game, linked web-user, and guest messages can be delivered to the remote server's web chat and Minecraft chat while preserving message IDs, replies, sender identity, and the originating server.
 
 ## Two-server example
 
@@ -19,6 +19,7 @@ server-relay:
   max-clock-skew-seconds: 60
   dedupe-seconds: 300
   max-hops: 8
+  forward-received-public-chat: true
   sources:
     game: true
     web: true
@@ -31,7 +32,7 @@ server-relay:
   game-format: "&8[&b{server}&8] &f{sender}&7: &f{message}"
   peers:
     - id: "server3"
-      url: "https://server3.example.com/bmwc/api"
+      url: "https://server3.example.com/chat/api"
       secret: ""
       enabled: true
 ```
@@ -56,7 +57,7 @@ server-relay:
   game-format: "&8[&b{server}&8] &f{sender}&7: &f{message}"
   peers:
     - id: "server1"
-      url: "https://server1.example.com/bmwc/api"
+      url: "https://server1.example.com/chat/api"
       secret: ""
       enabled: true
 ```
@@ -65,14 +66,14 @@ Each peer must be reciprocal: the receiving server must list the sender's exact 
 
 ## HTTPS and reverse proxies
 
-`url` is the other server's externally reachable BMChat API base. BlueMapWebChat appends `/relay/receive` automatically:
+`url` is the other server's externally reachable KWC API base. KOKOTO WebChat appends `/relay/receive` automatically:
 
 ```text
-Configured: https://server3.example.com/bmwc/api
-Requested:  https://server3.example.com/bmwc/api/relay/receive
+Configured: https://server3.example.com/chat/api
+Requested:  https://server3.example.com/chat/api/relay/receive
 ```
 
-The public HTTPS route must proxy the whole BMChat API path to the internal BMChat HTTP listener, including POST requests to `/relay/receive`. Do not expose port 8899 publicly when HTTPS already fronts the service. The proxy must preserve these request headers:
+The public HTTPS route must proxy the whole KWC API path to the internal KWC HTTP listener, including POST requests to `/relay/receive`. Do not expose port 8899 publicly when HTTPS already fronts the service. The proxy must preserve these request headers:
 
 ```text
 X-BMWC-Relay-Version
@@ -81,7 +82,7 @@ X-BMWC-Relay-Timestamp
 X-BMWC-Relay-Signature
 ```
 
-A publicly trusted certificate works with Java normally. A private/self-signed certificate must be imported into the Java trust store or the HTTPS request will fail before reaching BMChat.
+A publicly trusted certificate works with Java normally. A private/self-signed certificate must be imported into the Java trust store or the HTTPS request will fail before reaching KWC.
 
 ## Secrets
 
@@ -96,13 +97,13 @@ A publicly trusted certificate works with Java normally. A private/self-signed c
 For three or more servers, use either:
 
 - Full mesh: every server lists every other server. This is simplest and most resilient.
-- Hub: leaf servers list a hub and the hub lists every leaf. The hub forwards messages to the remaining peers.
+- Hub: leaf servers list a hub and the hub lists every leaf. With `forward-received-public-chat: true`, the hub forwards received public messages to the remaining peers. Set it to `false` to keep public chat limited to directly configured peer links.
 
-Relay IDs, origin suppression, immediate-sender exclusion, and `max-hops` prevent loops in cyclic topologies. There is no persistent offline queue; a message is not replayed later when a peer was unreachable.
+`forward-received-public-chat` affects public relay only; cross-server DM routing/read receipts can still use multiple hops. Relay IDs, origin suppression, immediate-sender exclusion, and `max-hops` prevent loops in cyclic topologies. There is no persistent offline queue; a message is not replayed later when a peer was unreachable.
 
 ## Reload behavior and diagnostics
 
-`/bmchat reload` closes the previous relay instance and creates a new one from the current config. Relay uses one HTTPS request per message, not a permanent connection, so there is no separate reconnect operation.
+`/kchat reload` closes the previous relay instance and creates a new one from the current config. Relay uses one HTTPS request per message, not a permanent connection, so there is no separate reconnect operation.
 
 A healthy startup log looks like:
 
@@ -117,10 +118,10 @@ If `activePeers` is lower than the configured count, nearby warnings explain whi
 - `403 unknown_peer`: the receiving server does not have the sender's exact `server-id` in its active peers. Check both directions and the `activePeers` log on the receiver.
 - `401 bad_signature`: the effective secrets differ or a proxy altered the body/headers.
 - `401 expired_request`: server clocks differ by more than `max-clock-skew-seconds`.
-- `404 relay_disabled`: relay is disabled on the receiver, or the proxy routes to the wrong BMChat instance/path.
+- `404 relay_disabled`: relay is disabled on the receiver, or the proxy routes to the wrong KWC instance/path.
 - `426 unsupported_protocol`: the two plugin builds use incompatible relay protocol versions.
 
-After editing either side, run `/bmchat reload` on that side. When a receiver's peer list or secret changes, reload the receiver as well.
+After editing either side, run `/kchat reload` on that side. When a receiver's peer list or secret changes, reload the receiver as well.
 
 ## Display behavior
 

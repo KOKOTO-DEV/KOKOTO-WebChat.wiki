@@ -1,16 +1,61 @@
 # Configuration
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
-This document describes `plugins/BlueMapWebChat/config.yml`.
+This document describes `plugins/KOKOTO-WebChat/config.yml`.
 
 ## Configuration version and migration fragment
 
-`config-version` is an administrator review marker, not an automatic schema converter. BlueMapWebChat does not overwrite existing setting values. On startup/reload it normalizes the order of known top-level config blocks to the bundled layout while preserving each block's current text, values, and custom comments; unknown top-level blocks remain last in their original order. Whenever an existing config is checked, it writes `config-reference-<plugin-version>.yml` as an exact copy of the current bundled default config, including all bundled comments. This full reference does not depend on the detected old version and is the recommended comparison source for very old or unversioned configs. If `config-version` is missing or different, the plugin additionally writes `config-migration-<plugin-version>.yml` with copy-ready missing settings, changed bundled defaults, and the target review marker. Empty maps such as `message-tokens.custom: {}` are treated as real settings and are reported when absent. If the version marker matches, migration comparison is skipped, but the full reference file is still kept current. Separately, unchanged older bundled comment blocks in the real `config.yml` may be refreshed to current wording; setting values and user-custom comments are never changed. The bottom of each generated migration file also includes a comment-only textual diff between the current `config.yml` and the full reference. Unchanged lines are omitted. Each side shows the file name first, then `Line` or `Lines` on a separate line, followed by only the differing text. Reference-only blocks also show the insertion position in the current config. These line numbers describe `config.yml` at report-generation time, so run `/bmchat reload` after editing to regenerate them. Merge required values manually and merge `config-version` only after review.
+KOKOTO WebChat preserves existing configured values by rebuilding an active-migration config from the current bundled `config.yml` and overlaying those values. Old comments/order/whitespace/indentation are discarded; current bundled comments and layout are authoritative.
+
+The complete current reference is always written as:
+
+```text
+plugins/KOKOTO-WebChat/config-reference-5.0.0.yml
+```
+
+It is an exact administrator-readable copy of the bundled `config.yml`, including comments and canonical double-quoted string scalars. It is not the migration template. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
+
+When `config-version` is missing or differs from the running plugin version, KWC performs one migration pass on the real `config.yml`:
+
+- The current bundled `config.yml` is copied as a fresh template.
+- Existing configured values are overlaid onto that template; removed settings are not copied back.
+- Old comments, ordering, whitespace, indentation, and duplicate textual copies are not carried forward.
+- If the old version marker is not `*_auto_migration`, the original `config.yml` is backed up before a real version upgrade.
+- Existing defaults that changed in the new version are **not** silently replaced; they stay review items.
+- The real file is marked `config-version: "5.0.0_auto_migration"`.
+
+KWC then writes:
+
+```text
+plugins/KOKOTO-WebChat/config-migration-5.0.0.yml
+```
+
+This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a comment-only current-vs-reference text diff. Because missing settings and their bundled comments are already inserted into the real config, they no longer appear as a large reference-only block at the top of the diff.
+
+Decision rules:
+
+| Physical `config.yml` state | Behavior |
+|---|---|
+| `config-version` missing or older/different | Perform the migration, write `5.0.0_auto_migration`, and generate/update the migration report |
+| `config-version: "5.0.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
+| `config-version: "5.0.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
+
+The marker controls migration behavior rather than review status:
+
+```yaml
+# Keep same-version automatic migration enabled, even after you have reviewed the config
+config-version: "5.0.0_auto_migration"
+
+# Disable same-version automatic migration
+config-version: "5.0.0"
+```
+
+A later real plugin-version upgrade enters the new version's `_auto_migration` state again.
 
 ## Master switch
 
-New generated configs start with top-level `enabled: false`. In this state, BlueMapWebChat only creates/loads configuration and keeps only `/bmchat reload` available; it does not start web/chat services, listeners, Discord integration, private-message storage, addon installation, upload/emoji initialization, or cleanup tasks. Existing configs without this key are treated as enabled for upgrade compatibility. Review storage, retention, upload, preview, authentication, and exposure settings, then set `enabled: true`.
+New generated configs start with top-level `enabled: false`. In this state, KOKOTO WebChat only creates/loads configuration and keeps only `/kchat reload` available; it does not start web/chat services, listeners, Discord integration, private-message storage, addon installation, upload/emoji initialization, or cleanup tasks. Existing configs without this key are treated as enabled for upgrade compatibility. Review storage, retention, upload, preview, authentication, and exposure settings, then set `enabled: true`.
 
 ## Update check
 
@@ -19,33 +64,36 @@ update-check:
   enabled: true
 ```
 
-When enabled, BlueMapWebChat checks Modrinth for a newer stable release in the background. An OP or a player with `bluemapwebchat.update.notify` also triggers a rate-limited refresh on login, so a newly published release is not dependent only on the periodic result. The check interval, release channel, join delay, and Modrinth/CurseForge download links remain built-in defaults. Update lookup failures never stop plugin startup and are logged as warnings.
+When enabled, KOKOTO WebChat checks Modrinth for a newer stable release in the background on Bukkit, Fabric, NeoForge, and Forge. An OP or a player with `kwc.update.notify` also triggers a rate-limited refresh on login, so a newly published release is not dependent only on the periodic result. The check interval, release channel, join delay, and Modrinth/CurseForge download links remain built-in defaults. Update lookup failures never stop plugin startup and are logged as warnings.
 
 ## Deployment modes
 
 ### BlueMap addon
 
 ```yaml
-web-addon:
-  auto-install: true
-  auto-patch-webapp-conf: true
+adapters:
+  bluemap:
+    auto-install: true
+    auto-patch-webapp-conf: true
 ```
 
-Installs assets under `addons/bluemap-web-chat` and patches BlueMap `webapp.conf`.
+On Bukkit, KWC installs assets under `addons/kokoto-web-chat` and patches BlueMap `webapp.conf`. On Fabric/NeoForge, and on Forge 26.1.2/26.2 with BlueMap 5.21+, KWC uses BlueMapAPI 2.8.0 to obtain the web root and register scripts/styles; `auto-patch-webapp-conf`, `bluemap-web-root`, and `bluemap-webapp-conf` are not used for runtime registration.
 
 ### Standalone only
 
 ```yaml
-web-addon:
-  auto-install: false
-  auto-patch-webapp-conf: false
+adapters:
+  bluemap:
+    auto-install: false
+    auto-patch-webapp-conf: false
 
-standalone-web:
-  enabled: true
-  path: "/chat"
+frontend:
+  standalone:
+    enabled: true
+    path: "/"
 ```
 
-Open `http://<server-host>:8899/chat`.
+Open `http://<server-host>:8899/`.
 
 ### HTTPS reverse proxy
 
@@ -54,42 +102,45 @@ http:
   host: "127.0.0.1"
   port: 8899
   path-prefix: "/api"
+  public-prefix: "/chat"
   cors-origin: "https://map.example.com"
 
-web-addon:
-  api-base-url: "/bmwc/api"
+frontend:
+  standalone:
+    enabled: true
+    path: "/"
+    api-base-url: ""
 
-standalone-web:
-  enabled: true
-  # Recommended: empty; follows web-addon.api-base-url.
-  # You may also set the same public API route explicitly.
-  api-base-url: ""
+adapters:
+  bluemap:
+    enabled: true
+    api-base-url: ""
 
 upload:
   # Recommended: keep empty so uploads follow the active API base.
-  # Legacy explicit values also work: "/bmwc/api" or "/bmwc/api/uploads".
+  # Explicit override example: "/chat/api/uploads".
   public-base-url: ""
 
 emoji:
   # Recommended: keep empty so emoji files follow the active API base.
-  # Legacy explicit values also work: "/bmwc/api" or "/bmwc/api/emojis".
+  # Explicit override example: "/chat/api/emojis".
   public-base-url: ""
 ```
 
 ### Public URL option rules
 
 - `http.path-prefix` is the plugin's internal HTTP API path. Normally leave the default `/api` unchanged.
-- `web-addon.api-base-url` is the public API base used by the BlueMap embedded chat. In HTTPS reverse-proxy setups, this is usually `/bmwc/api`.
-- `standalone-web.api-base-url` normally stays empty. When empty, standalone reuses `web-addon.api-base-url`; for example `/bmwc/chat` uses `/bmwc/api`. You may also explicitly set the same `/bmwc/api` value.
-- `upload.public-base-url` normally stays empty. When empty, uploaded files use the active API base plus `/uploads`, for example `/bmwc/api/uploads`.
-- `emoji.public-base-url` normally stays empty. When empty, custom emoji files use the active API base plus `/emojis`, for example `/bmwc/api/emojis`.
-- Explicit legacy values are accepted. `/bmwc/api` appends `/uploads` or `/emojis` automatically, while `/bmwc/api/uploads` and `/bmwc/api/emojis` are used as-is.
-- Relative values without a leading `/`, such as `bmwc/api`, `bmwc/api/uploads`, or `bmwc/api/emojis`, are resolved against `http.cors-origin` when it is a real origin. If `cors-origin` is `*`, they fall back to same-origin absolute paths such as `/bmwc/api...`.
-- Full URLs such as `https://map.example.com/bmwc/api` are used as-is.
+- `adapters.bluemap.api-base-url` is the public API base used by the BlueMap embedded chat. In HTTPS reverse-proxy setups, this is usually `/chat/api`.
+- `frontend.standalone.api-base-url` normally stays empty. Direct HTTP uses `http.path-prefix`; through the reverse proxy standalone uses `http.public-prefix + http.path-prefix` (`/chat/api` by default). It does not inherit the BlueMap adapter override.
+- `upload.public-base-url` normally stays empty. When empty, uploaded files use the active API base plus `/uploads`, for example `/chat/api/uploads`.
+- `emoji.public-base-url` normally stays empty. When empty, custom emoji files use the active API base plus `/emojis`, for example `/chat/api/emojis`.
+- Explicit legacy values are accepted. `/chat/api` appends `/uploads` or `/emojis` automatically, while `/chat/api/uploads` and `/chat/api/emojis` are used as-is.
+- Relative values without a leading `/`, such as `kwc/api`, `kwc/api/uploads`, or `kwc/api/emojis`, are resolved against `http.cors-origin` when it is a real origin. If `cors-origin` is `*`, they fall back to same-origin absolute paths such as `/chat/api...`.
+- Full URLs such as `https://map.example.com/chat/api` are used as-is.
 
 ### Upload storage quota
 
-`upload.max-total-size-mb` limits the total size of regular files stored directly in `upload.directory`. The default `0` keeps upload storage unlimited. When a new upload would exceed the limit, BlueMapWebChat deletes the oldest unreferenced uploads first; files still referenced by chat history, SQLite history, DM/group messages, or preserved pinned messages are kept. If cleanup cannot free enough space, the upload is rejected.
+`upload.max-total-size-mb` limits the total size of regular files stored directly in `upload.directory`. The default `0` keeps upload storage unlimited. When a new upload would exceed the limit, KOKOTO WebChat deletes the oldest unreferenced uploads first; files still referenced by chat history, SQLite history, DM/group messages, or preserved pinned messages are kept. If cleanup cannot free enough space, the upload is rejected.
 
 ### Emoji storage display
 
@@ -111,6 +162,8 @@ Supported values:
 ## Message tokens
 
 `message-tokens.enabled` enables colon-delimited administrator-defined text/control aliases. Aliases are configured without surrounding colons; alias `enter` is typed as `:enter:`. The default aliases are English-only and may be replaced or extended in any language. Unknown aliases remain untouched, preserving custom/image emoji tokens.
+
+YAML list settings accept both inline form (`aliases: [bullet, arrow]`) and block form (`aliases:` followed by `- bullet`). Use normal ASCII spaces for indentation; tabs and full-width spaces are invalid YAML indentation. `/kchat reload` validates `config.yml` before stopping live services, so an invalid edit is rejected while the previous running configuration and UI language remain active.
 
 ```yaml
 message-tokens:
@@ -148,7 +201,7 @@ message-tokens:
 
 ## Message search
 
-`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. Existing config files from older versions need these keys added manually or merged from the default config.
+`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. With `config-version: "5.0.0_auto_migration"`, missing search settings are inserted automatically on startup/reload. If same-version automatic migration has been disabled with exact `config-version: "5.0.0"`, add the missing keys manually or re-enable `_auto_migration`.
 
 
 ## Direct message threads
@@ -171,7 +224,7 @@ direct-message:
 
 `direct-message.admin-audit.enabled` is a separate, default-off content-access switch. When enabled, only accounts also listed in `private-chat-super-admins` can open DM bodies in the read-only audit view. Each page read is audit-logged; message bodies are not copied into the audit log. Ordinary ADMIN/MODERATOR roles do not qualify automatically.
 
-`capture-game-whispers` mirrors non-cancelled `/w`, `/msg`, `/tell`, `/whisper`, `/m`, `/pm`, `/message`, and `/t` commands into the sender and recipient BMChat DM thread. It does not resend or replace the Minecraft whisper. Bukkit does not expose a reliable final success result for every whisper plugin, so a valid command targeting a known player is used as the capture criterion.
+`capture-game-whispers` mirrors non-cancelled `/w`, `/msg`, `/tell`, `/whisper`, `/m`, `/pm`, `/message`, and `/t` commands into the sender and recipient KWC DM thread. It does not resend or replace the Minecraft whisper. Bukkit does not expose a reliable final success result for every whisper plugin, so a valid command targeting a known player is used as the capture criterion.
 
 ## UI time zone
 
@@ -209,7 +262,7 @@ guest:
   max-messages-per-minute: 50
 ```
 
-Guest chat is rate-limited by both `cooldown-seconds` and `max-messages-per-minute`. The default per-minute limit is `50` messages. Existing server configs are not overwritten automatically, so update `plugins/BlueMapWebChat/config.yml` manually if you want the new default on an existing installation.
+Guest chat is rate-limited by both `cooldown-seconds` and `max-messages-per-minute`. The default per-minute limit is `50` messages. Existing server configs are not overwritten automatically, so update `plugins/KOKOTO-WebChat/config.yml` manually if you want the new default on an existing installation.
 
 ## Web-to-Minecraft sender hover
 
@@ -239,21 +292,23 @@ reply:
     text: "↪ [Reply] "
 ```
 
-When `reply.game-click.enabled` is true, clicking a non-URL message body rendered by BMChat suggests `/bmchat reply <messageId> `. URL segments retain their open-link action. `/bmchat reply <messageId> <message>` creates a public message with the same `replyTo` metadata used by web replies.
+When `reply.game-click.enabled` is true, clicking a non-URL message body rendered by KWC suggests `/kchat reply <messageId> `. URL segments retain their open-link action. `/kchat reply <messageId> <message>` creates a public message with the same `replyTo` metadata used by web replies.
 
-Game replies preserve the player-entered custom emoji token for web history and server relay. On the originating server, BMChat also reuses the game emoji plugin's processed command body so the Minecraft reply line renders the emoji. If no processed glyph is available and `emoji.game-link.mode` is `preserve`, BMChat emits a plain compatibility line for recognized tokens; that fallback line cannot carry BMChat's click/hover metadata.
+Game replies preserve the player-entered custom emoji token for web history and server relay. On the originating server, KWC also reuses the game emoji plugin's processed command body so the Minecraft reply line renders the emoji. If no processed glyph is available and `emoji.game-link.mode` is `preserve`, KWC emits a plain compatibility line for recognized tokens; that fallback line cannot carry KWC's click/hover metadata.
 
 `local-game-chat: true` replaces the normal local Minecraft chat line with an equivalent clickable component so game-origin messages can also be replied to. Disable it if another chat-format plugin must exclusively own the final renderer. This does not disable reply clicks on web-to-game or remote relay lines.
 
-A local game sender name suggests `/w <realName> ` when clicked. Linked web-user and remote-server game sender names suggest `/bmchat dm <realName> `. Sender-name actions remain separate from message-body reply clicks and keep the optional real-name hover.
+A local game sender name suggests `/w <realName> ` when clicked. Linked web-user and remote-server game sender names suggest `/kchat dm <realName> `. Sender-name actions remain separate from message-body reply clicks and keep the optional real-name hover.
 
 `game-preview` sends the referenced-message preview before a relayed reply. `game-prefix` changes the source label of the actual reply line. Formats support legacy `&` colors and the placeholders documented in `config.yml`.
 
 
 
-`server-relay` connects the public chat of multiple BlueMapWebChat servers. Game, linked web-user, and guest messages can be delivered to the remote server's web chat and Minecraft chat while preserving message IDs, replies, sender identity, and the originating server.
+`server-relay` connects the public chat of multiple KOKOTO WebChat servers. Game, linked web-user, and guest messages can be delivered to the remote server's web chat and Minecraft chat while preserving message IDs, replies, sender identity, and the originating server.
 
 ## Server relay configuration
+
+`peers` is not a persistent connection/session list. It defines the HTTP destinations this server sends relay messages to, while the same `id`/`secret` entries authenticate relay requests received from those servers. Configure matching entries on both sides for two-way relay.
 
 Server 1:
 
@@ -268,6 +323,7 @@ server-relay:
   max-clock-skew-seconds: 60
   dedupe-seconds: 300
   max-hops: 8
+  forward-received-public-chat: true
   sources:
     game: true
     web: true
@@ -280,7 +336,7 @@ server-relay:
   game-format: "&8[&b{server}&8] &f{sender}&7: &f{message}"
   peers:
     - id: "server3"
-      url: "https://server3.example.com/bmwc/api"
+      url: "https://server3.example.com/chat/api"
       secret: ""
       enabled: true
 ```
@@ -305,7 +361,7 @@ server-relay:
   game-format: "&8[&b{server}&8] &f{sender}&7: &f{message}"
   peers:
     - id: "server1"
-      url: "https://server1.example.com/bmwc/api"
+      url: "https://server1.example.com/chat/api"
       secret: ""
       enabled: true
 ```
@@ -314,14 +370,14 @@ Each peer must be reciprocal: the receiving server must list the sender's exact 
 
 ## HTTPS and reverse proxies
 
-`url` is the other server's externally reachable BMChat API base. BlueMapWebChat appends `/relay/receive` automatically:
+`url` is the other server's externally reachable KWC API base. KOKOTO WebChat appends `/relay/receive` automatically:
 
 ```text
-Configured: https://server3.example.com/bmwc/api
-Requested:  https://server3.example.com/bmwc/api/relay/receive
+Configured: https://server3.example.com/chat/api
+Requested:  https://server3.example.com/chat/api/relay/receive
 ```
 
-The public HTTPS route must proxy the whole BMChat API path to the internal BMChat HTTP listener, including POST requests to `/relay/receive`. Do not expose port 8899 publicly when HTTPS already fronts the service. The proxy must preserve these request headers:
+The public HTTPS route must proxy the whole KWC API path to the internal KWC HTTP listener, including POST requests to `/relay/receive`. Do not expose port 8899 publicly when HTTPS already fronts the service. The proxy must preserve these request headers:
 
 ```text
 X-BMWC-Relay-Version
@@ -330,7 +386,7 @@ X-BMWC-Relay-Timestamp
 X-BMWC-Relay-Signature
 ```
 
-A publicly trusted certificate works with Java normally. A private/self-signed certificate must be imported into the Java trust store or the HTTPS request will fail before reaching BMChat.
+A publicly trusted certificate works with Java normally. A private/self-signed certificate must be imported into the Java trust store or the HTTPS request will fail before reaching KWC.
 
 ## Secrets
 
@@ -345,13 +401,13 @@ A publicly trusted certificate works with Java normally. A private/self-signed c
 For three or more servers, use either:
 
 - Full mesh: every server lists every other server. This is simplest and most resilient.
-- Hub: leaf servers list a hub and the hub lists every leaf. The hub forwards messages to the remaining peers.
+- Hub: leaf servers list a hub and the hub lists every leaf. With `forward-received-public-chat: true`, the hub forwards received public messages to the remaining peers; `false` limits public chat to direct peer links. This option does not disable multi-hop DM routing/read receipts.
 
 Relay IDs, origin suppression, immediate-sender exclusion, and `max-hops` prevent loops in cyclic topologies. There is no persistent offline queue; a message is not replayed later when a peer was unreachable.
 
 ## Reload behavior and diagnostics
 
-`/bmchat reload` closes the previous relay instance and creates a new one from the current config. Relay uses one HTTPS request per message, not a permanent connection, so there is no separate reconnect operation.
+`/kchat reload` closes the previous relay instance and creates a new one from the current config. Relay uses one HTTPS request per message, not a permanent connection, so there is no separate reconnect operation.
 
 A healthy startup log looks like:
 
@@ -366,10 +422,10 @@ If `activePeers` is lower than the configured count, nearby warnings explain whi
 - `403 unknown_peer`: the receiving server does not have the sender's exact `server-id` in its active peers. Check both directions and the `activePeers` log on the receiver.
 - `401 bad_signature`: the effective secrets differ or a proxy altered the body/headers.
 - `401 expired_request`: server clocks differ by more than `max-clock-skew-seconds`.
-- `404 relay_disabled`: relay is disabled on the receiver, or the proxy routes to the wrong BMChat instance/path.
+- `404 relay_disabled`: relay is disabled on the receiver, or the proxy routes to the wrong KWC instance/path.
 - `426 unsupported_protocol`: the two plugin builds use incompatible relay protocol versions.
 
-After editing either side, run `/bmchat reload` on that side. When a receiver's peer list or secret changes, reload the receiver as well.
+After editing either side, run `/kchat reload` on that side. When a receiver's peer list or secret changes, reload the receiver as well.
 
 ## Display behavior
 
@@ -382,11 +438,11 @@ After editing either side, run `/bmchat reload` on that side. When a receiver's 
 
 ```yaml
 discordsrv:
-  game-to-discord: false
+  game-relay-mode: "discordsrv"
   append-web-emoji-links: true
   append-game-emoji-links: true
   web-to-discord-format: "[{server}] [Web] {sender}: {message}"
-  game-to-discord-format: "[{server}] {sender}: {message}"
+  game-relay-format: "[{server}] {sender}: {message}"
   reply-relay:
     enabled: false
     prefix-enabled: true
@@ -394,9 +450,9 @@ discordsrv:
     preview-max-length: 120
 ```
 
-Discord formats support `{server}`, `{server_id}`, `{sender}`, `{name}`, `{role}`, `{source}`, `{message}`, and `{channel}`. While server relay is active, old custom formats without `{server}` or `{server_id}` receive an automatic `[server-name]` prefix. In a shared Discord channel, only the BMChat instance that observed the original local Minecraft chat may edit DiscordSRV's native game relay; peer servers leave it unchanged so server labels and emoji links are not stacked. Server-relayed messages are not re-sent to Discord by receiving peers, so there is no relay-only fallback when the origin server's Discord bridge is unavailable.
+Discord formats support `{server}`, `{server_id}`, `{sender}`, `{name}`, `{role}`, `{source}`, `{message}`, and `{channel}`. While server relay is active, old custom formats without `{server}` or `{server_id}` receive an automatic `[server-name]` prefix. In a shared Discord channel, only the KWC instance that observed the original local Minecraft chat may edit DiscordSRV's native game relay; peer servers leave it unchanged so server labels and emoji links are not stacked. Server-relayed messages are not re-sent to Discord by receiving peers, so there is no relay-only fallback when the origin server's Discord bridge is unavailable.
 
-`append-web-emoji-links` and `append-game-emoji-links` add public BMChat emoji URLs for Discord previews. Keep `game-to-discord` disabled when DiscordSRV already relays normal Minecraft chat to prevent duplicates. `reply-relay` optionally adds a replied-message preview and is disabled by default.
+`append-web-emoji-links` and `append-game-emoji-links` add public KWC emoji URLs for Discord previews. Keep `game-relay-mode: "discordsrv"` when DiscordSRV already relays normal Minecraft chat to prevent duplicates. `reply-relay` optionally adds a replied-message preview and is disabled by default.
 
 ## Pinned messages
 
@@ -446,9 +502,13 @@ player-display:
 
 When `strip-colors: false`, Minecraft legacy color codes are rendered only for actual chat sender names in the web UI. System/event messages and Discord output strip raw Minecraft color codes. Stored/remembered display names are normalized against the current `strip-colors` setting when they are reused.
 
-### ImageEmojis-Bero 1.9.0
+### ImageEmojis-Bero 1.9.x
 
-The supported compatibility target is [ImageEmojis-Bero 1.9.0](https://github.com/KOKOTO-DEV/ImageEmojis-Bero). For a shared web/game emoji library, set its `emojisFolder: "/BlueMapWebChat/emojis"`, keep `templateFormat: ":<emoji>:"`, `replaceInCommands: true`, and give users `imageemojis.use`. See `IMAGEEMOJIS_BERO_1_9_0_EN.md` for the complete setup, relay behavior, reload sequence, Discord interaction, and troubleshooting.
+For Bukkit/Paper-family servers, KWC can share `plugins/KOKOTO-WebChat/emojis` with [ImageEmojis-Bero](https://github.com/KOKOTO-DEV/ImageEmojis-Bero). The important integration values are `serverIp`, `webServerPort`, `emojisFolder: /KOKOTO-WebChat/emojis`, `templateFormat: ':<emoji>:'`, and `replaceInCommands: true`. The ImageEmojis resource-pack HTTP host/port must be reachable by Minecraft clients and is separate from KWC's web port. See `IMAGEEMOJIS_BERO_1_9_0_EN.md`. General ImageEmojis installation/operation belongs to the [upstream project](https://github.com/MrQuackDuck/ImageEmojis).
+
+### SimpleNicks-Bero
+
+On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to use nicknames rendered into Bukkit display names by [SimpleNicks-Bero](https://github.com/KOKOTO-DEV/SimpleNicks-Bero). KWC keeps the real linked identity/UUID separately. See `SIMPLENICKS_BERO_EN.md`; use the [upstream SimpleNicks documentation](https://github.com/Simplexity-Development/SimpleNicks) for normal installation and operation.
 
 ## Command panel
 
@@ -511,7 +571,7 @@ Set `youtube-click-to-load` or `media-click-to-load` to `false` to render those 
 
 ## Browser notifications and Web Push
 
-`notifications` controls the shared notification defaults and server-side allow limits for both browser notifications and mobile/background Web Push. `notifications.enabled` is the single default on/off switch for both delivery paths; the old `browser-notifications.*` and `web-push.notify-*` keys are only read as legacy migration/compatibility input. Leave `notify-*` values `true` to let each browser/user choose in Chat settings, or set one to `false` to block that notification type even if a user enables it. When `notify-system` is allowed, users can choose all server notifications, join/leave only, or off in Chat settings. `notify-keywords` controls user-defined keyword alerts; keyword lists are stored per browser/device and are synced only to that device's Web Push subscription for background matching.
+`notifications` controls the shared notification defaults and server-side allow limits for both browser notifications and mobile/background Web Push. `notifications.enabled` is the single default on/off switch for both delivery paths. Since 5.0.0, signed-in users' notification-type and keyword choices are account-level and reused across browsers/devices; existing browser values are promoted on first initialization. Guests remain browser-local. Web Push subscriptions remain device-local because their endpoints belong to a specific browser/device.
 
 `web-push` stores Web Push transport settings such as VAPID keys, subject, subscription file, TTL, and default push title. It can send background/mobile push notifications through Service Worker + Push API when HTTPS or localhost, browser permission, and push support are available. Android/desktop browsers can enable it from either the BlueMap addon or the standalone page when the current origin supports Service Worker + Push API. Ordinary iOS/iPadOS browser tabs do not support Web Push; on iOS/iPadOS only try it from a page added to the Home Screen and opened as a web app, and treat unsupported behavior as a platform limitation. If VAPID keys are left empty while `notifications.enabled: true`, the plugin creates persistent keys in `web-push-vapid.properties`. Set `web-push.subject` to real VAPID contact information such as `mailto:admin@example.com` or `https://map.example.com`; arbitrary text is not recommended and may be rejected or distrusted by push services. Browser or OS warnings such as “may be spam” are controlled by the device/browser and cannot be disabled by the plugin. A stable HTTPS domain, meaningful notification title/body, conservative notification filters, and avoiding repeated test notifications can reduce the chance of that warning.
 
@@ -530,7 +590,7 @@ This single flag controls both the PIP button and PIP execution. Browser URL/clo
 `security.login-fail-limit`, `security.login-fail-window-seconds`, and `security.login-lock-seconds` protect password login from repeated failures. Set `login-fail-limit: 0` to disable the limit. This change only affects web password login.
 ## Link code rate limit
 
-`auth.link-code-cooldown-seconds` and `auth.link-code-max-per-minute` limit how often the web UI may issue `/bmchat auth <code>` link codes per remote IP. Set either value to `0` to disable that part of the limit.
+`auth.link-code-cooldown-seconds` and `auth.link-code-max-per-minute` limit how often the web UI may issue `/kchat auth <code>` link codes per remote IP. Set either value to `0` to disable that part of the limit.
 
 ## HTTP proxy / client IP
 
@@ -560,7 +620,7 @@ Admin custom emoji manager note: the 4.7.0 manager uses a hidden multi-file pick
 
 ## Custom emoji and game-side emoji plugins
 
-BlueMapWebChat stores custom emoji files under `plugins/BlueMapWebChat/emojis`. Subfolders are treated as emoji packs.
+KOKOTO WebChat stores custom emoji files under `plugins/KOKOTO-WebChat/emojis`. Subfolders are treated as emoji packs.
 
 By default, `emoji.game-link.enabled` is `false`, so web-to-game messages preserve custom emoji tokens such as `:pack/name:` and `:emoji:pack/name:` unchanged. Use this default when ImageEmojis or another game-side emoji plugin renders tokens in Minecraft chat.
 
@@ -570,11 +630,11 @@ When `emoji.game-link.enabled` is `true`, `emoji.game-link.mode` supports `prese
 - `link`: sends `label-format` text plus a short BM Web Chat image link.
 - `label`: sends `label-format` text only.
 
-`emoji.game-link.*` only affects web-to-Minecraft chat. Discord image preview links are controlled separately by `discordsrv.append-web-emoji-links` for web→Discord and `discordsrv.append-game-emoji-links` for game→Discord. `append-game-emoji-links` can augment DiscordSRV's normal Minecraft→Discord relay messages, while `game-to-discord` is only needed when you want BM Web Chat to send game chat to Discord directly.
+`emoji.game-link.*` only affects web-to-Minecraft chat. Discord image preview links are controlled separately by `discordsrv.append-web-emoji-links` for web→Discord and `discordsrv.append-game-emoji-links` for game→Discord. `append-game-emoji-links` can augment DiscordSRV's normal Minecraft→Discord relay messages, while `game-relay-mode: "kwc"` selects KWC as the direct game-chat sender; `discordsrv` keeps DiscordSRV as the sender.
 
-BM Web Chat preserves canonical tokens in web history and relay payloads. If ImageEmojis or ImageEmojis-Bero is enabled, BMChat reads its public runtime emoji repository through reflection and resolves tokens to the receiving server's active glyphs before constructing clickable Minecraft components. This does not add a hard dependency and does not parse the resource pack.
+BM Web Chat preserves canonical tokens in web history and relay payloads. If ImageEmojis or ImageEmojis-Bero is enabled, KWC reads its public runtime emoji repository through reflection and resolves tokens to the receiving server's active glyphs before constructing clickable Minecraft components. This does not add a hard dependency and does not parse the resource pack.
 
-For interactive lines, resolved ImageEmojis glyphs are inserted before BMChat adds sender, reply, and URL click events, so emoji rendering and clickable URLs work together. Only unresolved known tokens use the single plain-Bukkit-line fallback for compatibility with another game-side renderer; that fallback cannot carry BMChat click or hover metadata.
+For interactive lines, resolved ImageEmojis glyphs are inserted before KWC adds sender, reply, and URL click events, so emoji rendering and clickable URLs work together. Only unresolved known tokens use the single plain-Bukkit-line fallback for compatibility with another game-side renderer; that fallback cannot carry KWC click or hover metadata.
 
 `default-pack` and `aliases` help map flat game-side tokens back to BM Web Chat pack/name ids. For example:
 
@@ -598,7 +658,15 @@ GIF/JPG/JPEG/WEBP emoji originals automatically get same-folder PNG sidecars for
 `private-chat-super-admins: []` lists exact UUIDs or Minecraft names allowed to see DM/group-chat metadata for moderation/accounting. The metadata view shows participants/titles, message counts, approximate storage size, retention status, and management actions. DM message bodies are available only when `direct-message.admin-audit.enabled: true`, and group-chat bodies only when `group-chat.admin-audit.enabled: true`; both views are read-only and every page read is audit-logged.
 
 
-`standalone-web.app-name` and `standalone-web.app-short-name` control the standalone page/PWA name. Reinstall the Home Screen web app after changing them on mobile devices. `web-push.notification-title` controls the default title used for test/system/background push notifications; if it is empty, the plugin uses `standalone-web.app-name`.
+`frontend.standalone.app-name` and `frontend.standalone.app-short-name` control the standalone page/PWA name. Reinstall the Home Screen web app after changing them on mobile devices. `web-push.notification-title` controls the default title used for test/system/background push notifications; if it is empty, the plugin uses `frontend.standalone.app-name`.
 
 
-Existing configs that still contain old generated display names such as `BlueMapWebChat` or `BM WebChat` are treated as legacy defaults and use the new fallback.
+Existing configs that still contain old generated display names such as `KOKOTO WebChat` or `KOKOTO WebChat` are treated as legacy defaults and use the new fallback.
+
+## 5.0.0 user profiles
+
+`ui.user-profiles.enabled`, `ui.user-profiles.max-profiles` (0-20, default 5), and `ui.user-profiles.allow-import-export` control signed-in users' server-side visual profiles. Visual profile data is separate from device-local window geometry and Web Push endpoints.
+
+## Administrator Discord keyword alerts
+
+`admin-alerts.discord.*` is a server-wide administrator alert policy. KWC performs keyword/source matching, mention formatting and deduplication; DiscordSRV supplies only its authenticated JDA connection and Channels mapping. Web Admin shows logical DiscordSRV channel names, hides the numeric channel ID when a logical name exists, and accepts a raw ID only as an ID-only fallback. `channel: ""` reuses `discordsrv.channel`; DM/group scopes default off.

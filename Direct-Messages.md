@@ -1,6 +1,6 @@
 # Direct Messages
 
-> BlueMapWebChat **4.7.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 15. Direct Messages
 
@@ -27,33 +27,33 @@ Recipients must be known by UUID. In addition to local join and linked-account r
 Game commands:
 
 ```text
-/bmchat dm
-/bmchat dm list [pageSize]
-/bmchat dm unread [pageSize]
-/bmchat dm list next
-/bmchat dm list prev
-/bmchat dm <player> <message>
-/bmchat dm read <player> [pageSize]
-/bmchat dm next
-/bmchat dm prev
-/bmchat dm hide <messageId>
+/kchat dm
+/kchat dm list [pageSize]
+/kchat dm unread [pageSize]
+/kchat dm list next
+/kchat dm list prev
+/kchat dm <player> <message>
+/kchat dm read <player> [pageSize]
+/kchat dm next
+/kchat dm prev
+/kchat dm hide <messageId>
 ```
 
 Permission:
 
 ```text
-bluemapwebchat.dm
+kwc.dm
 ```
 
 ### 15.1 Capture Minecraft Whispers
 
-When `capture-game-whispers: true`, the following commands are copied into the same BMChat DM thread:
+When `capture-game-whispers: true`, the following commands are copied into the same KWC DM thread:
 
 ```text
 /w /msg /tell /whisper /m /pm /message /t
 ```
 
-BlueMapWebChat does not replace a normal same-server Minecraft whisper. It records a copy for both sender and recipient. For a remote target, use `name@server-id`; the same aliases are rewritten to `/bmchat dm name@server-id <message>` and sent through the signed cross-server DM relay. An unqualified `/bmchat dm <name>` resolves only to a player on the current server. `/r` and `/reply` are not intercepted because they contain no target and remain owned by the server's existing whisper plugin.
+KOKOTO WebChat does not replace a normal same-server Minecraft whisper. It records a copy for both sender and recipient. For a remote target, use `name@server-id`; the same aliases are rewritten to `/kchat dm name@server-id <message>` and sent through the signed cross-server DM relay. An unqualified `/kchat dm <name>` resolves only to a player on the current server. `/r` and `/reply` are not intercepted because they contain no target and remain owned by the server's existing whisper plugin.
 
 ### 15.2 Delivery and read status
 
