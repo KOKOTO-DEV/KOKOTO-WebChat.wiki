@@ -1,6 +1,12 @@
 # Replies Pins
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![Private Reply validation and relay identity](assets/private-reply-flow.svg)
+
+> [!IMPORTANT]
+> Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 14. Public Message Replies
 

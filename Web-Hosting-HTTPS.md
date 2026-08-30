@@ -1,6 +1,12 @@
 # Web Hosting HTTPS
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![KWC deployment modes](assets/deployment-modes.svg)
+
+> [!NOTE]
+> The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 6. HTTP, HTTPS, and Public URLs
 
@@ -121,3 +127,10 @@ Disable it after confirming the proxy and resolved client IP.
 ## Detailed references
 
 See the bundled `docs/CADDY_HTTPS_EN.md` and `docs/NGINX_HTTPS_EN.md` for complete reverse-proxy examples.
+
+## Official references
+
+- [Caddy `reverse_proxy`](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+- [NGINX `ngx_http_proxy_module`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)
+- [BlueMap reverse-proxy guide](https://bluemap.bluecolored.de/wiki/webserver/ReverseProxy.html)
+- [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)

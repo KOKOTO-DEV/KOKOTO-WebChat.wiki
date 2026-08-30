@@ -1,3 +1,5 @@
+> Historical architecture reference for the 5.0.0 release. Current architecture: [[Architecture-5.1.0]].
+
 # Architecture 5.0.0
 
 > KOKOTO WebChat **5.0.0** · shared core/Bukkit Java **17** baseline · Fabric/NeoForge exact-target platforms Java **17/21/25** · Forge exact-target platforms Java **17/21/25**

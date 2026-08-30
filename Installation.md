@@ -1,16 +1,22 @@
 # Installation
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![KWC deployment modes](assets/deployment-modes.svg)
+
+> [!NOTE]
+> The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 2. Requirements and Recommended Environment
 
 Required:
 
 - A supported server platform: Bukkit/Paper/Spigot **1.18–26.2**, Fabric exact-target **1.18.2–26.2**, NeoForge exact-target **1.20.2–26.2**, or a documented Forge exact target **1.18.2–26.2**
-- **Java 17 or newer as required by the selected Minecraft server version**; KOKOTO WebChat itself is compiled for Java 17
+- A Java runtime matching the selected target: the Bukkit artifact uses Java 17 bytecode, while Fabric/NeoForge/Forge exact-target builds select JDK 17, 21, or 25 according to the Minecraft generation
 - Permission to install plugin JAR files
 
-KOKOTO WebChat 5.0.0 declares `api-version: '1.18'` and compiles against `spigot-api:1.18.2-R0.1-SNAPSHOT`. Minecraft 1.17 and older are not claimed by this release.
+KOKOTO WebChat 5.1.0's Bukkit artifact declares `api-version: '1.18'` and compiles against `spigot-api:1.18.2-R0.1-SNAPSHOT`. Minecraft 1.17 and older are not claimed by this release.
 
 Optional integrations:
 
@@ -35,7 +41,7 @@ For public servers, do not expose KWC port `8899` directly to the Internet. Bind
 Safe initial state:
 
 ```yaml
-config-version: "5.0.0"
+config-version: "5.1.0"
 enabled: false
 ```
 
@@ -48,10 +54,10 @@ KOKOTO WebChat preserves existing configured values by rebuilding an active-migr
 The complete current reference is always written as:
 
 ```text
-plugins/KOKOTO-WebChat/config-reference-5.0.0.yml
+plugins/KOKOTO-WebChat/config-reference-5.1.0.yml
 ```
 
-It is an exact administrator-readable copy of the bundled `config.yml`, including comments and canonical double-quoted string scalars. It is not the migration template. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
+It is an administrator-readable copy of the current default rendered in the same built-in language selected by `ui.language`; unsupported/custom UI languages use English. It is not migration input. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
 
 When `config-version` is missing or differs from the running plugin version, KWC performs one migration pass on the real `config.yml`:
 
@@ -60,32 +66,32 @@ When `config-version` is missing or differs from the running plugin version, KWC
 - Old comments, ordering, whitespace, indentation, and duplicate textual copies are not carried forward.
 - If the old version marker is not `*_auto_migration`, the original `config.yml` is backed up before a real version upgrade.
 - Existing defaults that changed in the new version are **not** silently replaced; they stay review items.
-- The real file is marked `config-version: "5.0.0_auto_migration"`.
+- The real file is marked `config-version: "5.1.0_auto_migration"`.
 
 KWC then writes:
 
 ```text
-plugins/KOKOTO-WebChat/config-migration-5.0.0.yml
+plugins/KOKOTO-WebChat/config-migration-5.1.0.yml
 ```
 
-This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a comment-only current-vs-reference text diff. Because missing settings and their bundled comments are already inserted into the real config, they no longer appear as a large reference-only block at the top of the diff.
+This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a semantic current-vs-reference setting diff. Difference blocks compare parsed YAML path/value pairs; comments, blank lines, indentation, quote style, line positions, and key order are ignored. Each block prints only the YAML value block for the changed setting, without duplicating the setting comments.
 
 Decision rules:
 
 | Physical `config.yml` state | Behavior |
 |---|---|
-| `config-version` missing or older/different | Perform the migration, write `5.0.0_auto_migration`, and generate/update the migration report |
-| `config-version: "5.0.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
-| `config-version: "5.0.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
+| `config-version` missing or older/different | Perform the migration, write `5.1.0_auto_migration`, and generate/update the migration report |
+| `config-version: "5.1.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
+| `config-version: "5.1.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
 
 The marker controls migration behavior rather than review status:
 
 ```yaml
 # Keep same-version automatic migration enabled, even after you have reviewed the config
-config-version: "5.0.0_auto_migration"
+config-version: "5.1.0_auto_migration"
 
 # Disable same-version automatic migration
-config-version: "5.0.0"
+config-version: "5.1.0"
 ```
 
 A later real plugin-version upgrade enters the new version's `_auto_migration` state again.

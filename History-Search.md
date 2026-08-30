@@ -1,6 +1,6 @@
 # History Search
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 9. History and Search
 

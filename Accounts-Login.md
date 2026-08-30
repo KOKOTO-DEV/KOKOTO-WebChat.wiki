@@ -1,6 +1,6 @@
 # Accounts Login
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 10. Account Linking and Login
 
@@ -95,8 +95,8 @@ security:
   login-fail-limit: 5
   login-fail-window-seconds: 300
   login-lock-seconds: 600
-  max-sse-connections-per-ip: 5
-  max-sse-connections-total: 200
+  max-sse-connections-per-ip: 10
+  max-sse-connections-total: 500
 ```
 
 These settings provide temporary login lockout and per-IP/total SSE connection limits. A value of `0` disables the corresponding limit.

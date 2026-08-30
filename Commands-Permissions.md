@@ -1,6 +1,6 @@
 # Commands Permissions
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 27. Web Console Command Panel
 
@@ -18,6 +18,8 @@ commands:
   max-length: 0
   broadcast-result-to-web-chat: false
 ```
+
+When `broadcast-result-to-web-chat: true`, the same web-command execution notice is posted to public web chat and delivered to online Minecraft players. Existing console/audit logging remains separate and is not duplicated by this delivery path.
 
 `allow-all: true` allows arbitrary console commands from a web account and is highly sensitive. Do not enable it without HTTPS, administrator IP restrictions, strong credentials, and a restrictive minimum role. Prefer configured presets.
 
@@ -48,6 +50,8 @@ User commands:
 /kchat dm prev
 /kchat dm hide <messageId>
 /kchat reply <messageId> <message>
+
+In-game DM/group message clicks reuse `/kchat reply` with opaque `dm-<internal-id>` / `group-<internal-id>` targets. Players do not need to know these IDs; KWC validates DM participation or current group membership before the private reply is sent.
 /kchat group list
 /kchat group <room> <message>
 /kchat group send <room> <message>

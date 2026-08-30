@@ -1,6 +1,6 @@
 # DiscordSRV
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 25. DiscordSRV Integration
 
@@ -48,3 +48,10 @@ discordsrv:
 ## Administrator keyword alerts
 
 5.0.0 adds server-wide administrator keyword alerts under `admin-alerts.discord.*`. KWC owns matching, source scopes, mention policy, formatting and duplicate suppression. DiscordSRV is used only for its authenticated JDA connection and logical Channels mapping. Web Admin exposes one alert-channel selector with logical channel names; the backing numeric ID is not shown unless the configuration is ID-only. Empty `admin-alerts.discord.channel` reuses `discordsrv.channel`. Discord-origin messages are never re-alerted; DM and group scopes are off by default.
+
+## Official references
+
+- [DiscordSRV documentation](https://docs.discordsrv.com/)
+- [DiscordSRV initial setup](https://docs.discordsrv.com/installation/initial-setup/)
+
+KWC controls how KWC messages and emoji/reply metadata are bridged; DiscordSRV's own bot/channel setup remains governed by DiscordSRV.

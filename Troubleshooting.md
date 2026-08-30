@@ -1,6 +1,6 @@
 # Troubleshooting
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 35. Troubleshooting Quick Reference
 
@@ -59,15 +59,17 @@
 
 ### Relay Returns 403
 
-- Compare receiver `peers[].id` with sender `server-id`
-- Reload the receiving server too
-- Check the active-peer log
+- Confirm both servers list each other in the same relay group
+- Confirm the peer ID exactly matches the remote `server-id`
+- Direct relay authenticates each request independently. Confirm reciprocal same-group peer entries and the same shared secret; for forwarding, confirm the incoming peer and selected next-hop peer both use HTTPS
+- Reload both sides after changing relay configuration
 
 ### Relay Returns 401
 
-- Compare the actual effective secrets
-- Confirm the proxy does not modify body or HMAC headers
-- Check server clock synchronization
+- Compare the group IDs and group shared secrets on both servers
+- Confirm both sides use the exact same group secret. For first setup, generate it by leaving the value empty on one server and copy the generated value; do not generate independently on both servers. A manually supplied non-empty secret must be at least 32 characters
+- Confirm the proxy does not modify signed relay headers/body
+- Check server clock synchronization and replay/nonce diagnostics
 
 ### Discord Prefixes Are Duplicated
 
@@ -99,10 +101,12 @@
 mvn clean package
 ```
 
+On Windows, `validate-release-windows.bat --bukkit` builds only the Bukkit/Paper artifact. Add `--fast` to skip `clean` and reuse build outputs/caches during development. Use `--parallel` to preserve clean/fast semantics while building Bukkit first (when selected) and then running the remaining selected loaders concurrently; `validate-release-windows.bat --parallel` is still a clean 45-JAR release gate. The console shows live target progress and detailed logs remain under `validation-logs/`.
+
 Output:
 
 ```text
-kwc-platform-bukkit/target/KOKOTO-WebChat-5.0.0-Bukkit-1.18-26.2.jar
+kwc-platform-bukkit/target/KOKOTO-WebChat-5.1.0-Bukkit-1.18-26.2.jar
 ```
 
 ## Install or upgrade
@@ -124,9 +128,9 @@ grep -R "bluemap-web-chat" -n /opt/minecraft/server/plugins/BlueMap/webapp.conf
 The entries should include the current version query, for example:
 
 ```text
-addons/kokoto-web-chat/config.js?v=5.0.0-<cache-token>
-addons/kokoto-web-chat/chat.js?v=5.0.0-<cache-token>
-addons/kokoto-web-chat/chat.css?v=5.0.0-<cache-token>
+addons/kokoto-web-chat/config.js?v=5.1.0-<cache-token>
+addons/kokoto-web-chat/chat.js?v=5.1.0-<cache-token>
+addons/kokoto-web-chat/chat.css?v=5.1.0-<cache-token>
 ```
 
 Also verify the actual web files were updated:

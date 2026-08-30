@@ -1,6 +1,12 @@
 # Direct Messages
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![Private Reply validation and relay identity](assets/private-reply-flow.svg)
+
+> [!IMPORTANT]
+> Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 15. Direct Messages
 
@@ -58,3 +64,6 @@ KOKOTO WebChat does not replace a normal same-server Minecraft whisper. It recor
 ### 15.2 Delivery and read status
 
 Normal successful delivery is not labeled. `Sending` appears only while a local send request is pending, and `Failed · Retry` appears only when delivery cannot be confirmed. These compact states are displayed beside the message timestamp. Read status is shown beside the timestamp for every DM message: `Unread` means the single recipient has not read the message yet, and `✓` means the recipient has read it. Group chat remains count-based. For cross-server DMs, the recipient server returns the read acknowledgement through the authenticated relay so the same status is reflected on the message origin. The latest acknowledgement is idempotent and is re-sent when the conversation is viewed, allowing a transient relay or HTTP failure to repair on a later view.
+### 15.3 Reply metadata
+
+Web DM messages support a real reply relationship, not only command routing. Selecting Reply records the target message, the server verifies that it belongs to the same DM thread, stores a canonical sender/preview snapshot, renders the reference in the conversation, and lets the browser jump to the original message when that local original is available. Reply metadata survives restart. For cross-server DMs, KWC transports a stable relay message ID rather than a server-local database ID; the receiving server resolves that stable ID to its own local message row. If retention later removes the original, the stored sender/preview snapshot can still be displayed.

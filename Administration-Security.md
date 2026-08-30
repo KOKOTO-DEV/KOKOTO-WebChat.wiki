@@ -1,6 +1,6 @@
 # Administration Security
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 28. Administrator and Moderator Features
 
@@ -24,6 +24,8 @@ moderation:
   default-mute-minutes: 60
 ```
 
+These five `moderation.*` policy keys are **config.yml-only**. They are intentionally not exposed as editable settings in Web Admin; change them in `config.yml` and reload KWC. They govern whether the web moderation surface is available and what moderators may do.
+
 ### 28.1 Private-Chat Metadata Super Administrators
 
 ```yaml
@@ -32,17 +34,9 @@ private-chat-super-admins:
   - "00000000-0000-0000-0000-000000000000"
 ```
 
-The metadata view shows room/thread titles and participants, message counts, approximate storage usage, retention state, cleanup previews, and metadata-management actions.
+The metadata view shows room/thread titles and participants, message counts, approximate storage usage, retention state, cleanup previews, locks/exclusions, and metadata-management actions.
 
-To allow read-only DM content review, enable the separate switch:
-
-```yaml
-direct-message:
-  admin-audit:
-    enabled: true
-```
-
-Only accounts that satisfy both `private-chat-super-admins` and this switch can open an administrator DM thread. Normal ADMIN/MODERATOR roles are not enough. The audit view cannot send messages, hide participant messages, or mark them read. Every page load writes an `admin.dm-audit-read` record to the audit log without copying message bodies into the log.
+`direct-message.admin-audit.enabled` is a separate, default-off DM-body audit switch. Even when enabled, DM bodies are available only to exact accounts also listed in `private-chat-super-admins`. The DM audit view is read-only: it cannot send, reply, hide messages, or change read state, and each page read is recorded as `admin.dm-audit-read` without copying message bodies into the audit log. `group-chat.admin-audit.enabled` independently controls read-only group-body auditing.
 
 ### 28.2 Audit Log
 
@@ -145,8 +139,8 @@ commands:
 
 ```yaml
 security:
-  max-sse-connections-per-ip: 5
-  max-sse-connections-total: 200
+  max-sse-connections-per-ip: 10
+  max-sse-connections-total: 500
 ```
 
 Set either value to `0` to disable that limit. Limited clients receive `too_many_stream_connections`.

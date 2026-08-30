@@ -1,6 +1,12 @@
 # Uploads Emojis Previews
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![Upload security pipeline](assets/upload-security-pipeline.svg)
+
+> [!CAUTION]
+> Upload checks are cumulative: authentication/policy, rate/size limits, media policy, and storage/public-URL rules must all succeed.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 19. File and Clipboard Uploads
 
@@ -122,6 +128,8 @@ Tokens:
 `token-format: short` inserts `:pack/name:`. `legacy` inserts `:emoji:pack/name:`. Both formats are accepted for parsing.
 
 Administrators can create folders, select **multiple PNG/JPG/JPEG/GIF/WEBP files in one picker operation**, upload them immediately through the same validated per-file upload path used by normal chat uploads, rename items, and delete items from the web emoji manager. Multi-file uploads run sequentially and keep the existing per-file validation, storage accounting, unique-name allocation, audit logging, and PNG-sidecar generation. Renaming a file or pack can break rendering of historical messages that contain the old token.
+
+On Android, administrator emoji upload deliberately uses the generic system file/DocumentsUI chooser rather than the image-only Photo Picker path. This avoids affected Chrome/Android combinations where a direct Photo Picker selection can reach KWC but later fail during multipart upload. KWC removes the image-only `accept` filter only for this Android administrator picker; desktop selection remains image-filtered. The synthetic numeric filename guard (for example `1000019131.jpg`) remains as a fallback in case a browser still returns picker-style metadata. A web page cannot query Android MediaStore directly to recover a filename that the browser did not expose. See [References](References) for the Android and Chromium behavior used by this compatibility guard.
 
 ### 21.1 In-Game Emoji Handling
 

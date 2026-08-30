@@ -1,6 +1,40 @@
 # Updates Migration
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![Configuration language migration](assets/config-language-migration.gif)
+
+> [!TIP]
+> Changing `ui.language` changes the **presentation language** of config/reference/migration output while preserving parsed operator values.
+
+<details>
+<summary>Live Mermaid configuration reconstruction flow</summary>
+
+```mermaid
+flowchart LR
+    Existing[Existing config.yml] --> Parse[Parse YAML values]
+    Parse --> Lang{ui.language}
+    Lang --> EN[EN template]
+    Lang --> KO[KO template]
+    Lang --> JA[JA template]
+    Lang --> ZH[ZH-CN template]
+    EN --> Overlay[Overlay operator values]
+    KO --> Overlay
+    JA --> Overlay
+    ZH --> Overlay
+    Overlay --> Config[Localized config.yml]
+    Overlay --> Ref[Localized config-reference]
+    Overlay --> Report[Localized semantic migration report]
+```
+
+</details>
+
+## 5.1.0 relay migration
+
+5.1.0 retires Relay Protocol v1. The first migration from a pre-5.1.0 config does not guess v2 group membership from old flat relay peers/secrets. Old relay trust/forwarding keys are retired and `server-relay.enabled` is reset to `false`. Define explicit `server-relay.groups`. For a new group, leave `shared-secret: ""` on one server, start/reload KWC and copy the generated value to the other members; existing non-empty values are preserved and short manual values remain invalid. Configure reciprocal peers with that same group secret, then enable relay again. Legacy relay endpoints return HTTP 426.
+
+During the current project-address transition the 5.1.0 updater queries canonical Modrinth `kokoto-webchat` first and falls back to `bluemapwebchat`. The BMWC listing remains a real update source until the address transition actually completes; only after that transition should the fallback be removed. Historical 5.0.0 instructions below remain the bridge-release context.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 4. Configuration Upgrade and Migration Fragment
 
@@ -9,10 +43,10 @@ KOKOTO WebChat preserves existing configured values by rebuilding an active-migr
 The complete current reference is always written as:
 
 ```text
-plugins/KOKOTO-WebChat/config-reference-5.0.0.yml
+plugins/KOKOTO-WebChat/config-reference-5.1.0.yml
 ```
 
-It is an exact administrator-readable copy of the bundled `config.yml`, including comments and canonical double-quoted string scalars. It is not the migration template. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
+It is an administrator-readable copy of the current default rendered in the same built-in language selected by `ui.language`; unsupported/custom UI languages use English. It is not migration input. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
 
 When `config-version` is missing or differs from the running plugin version, KWC performs one migration pass on the real `config.yml`:
 
@@ -21,32 +55,32 @@ When `config-version` is missing or differs from the running plugin version, KWC
 - Old comments, ordering, whitespace, indentation, and duplicate textual copies are not carried forward.
 - If the old version marker is not `*_auto_migration`, the original `config.yml` is backed up before a real version upgrade.
 - Existing defaults that changed in the new version are **not** silently replaced; they stay review items.
-- The real file is marked `config-version: "5.0.0_auto_migration"`.
+- The real file is marked `config-version: "5.1.0_auto_migration"`.
 
 KWC then writes:
 
 ```text
-plugins/KOKOTO-WebChat/config-migration-5.0.0.yml
+plugins/KOKOTO-WebChat/config-migration-5.1.0.yml
 ```
 
-This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a comment-only current-vs-reference text diff. Because missing settings and their bundled comments are already inserted into the real config, they no longer appear as a large reference-only block at the top of the diff.
+This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a semantic current-vs-reference setting diff. Difference blocks compare parsed YAML path/value pairs; comments, blank lines, indentation, quote style, line positions, and key order are ignored. Each block prints only the YAML value block for the changed setting, without duplicating the setting comments.
 
 Decision rules:
 
 | Physical `config.yml` state | Behavior |
 |---|---|
-| `config-version` missing or older/different | Perform the migration, write `5.0.0_auto_migration`, and generate/update the migration report |
-| `config-version: "5.0.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
-| `config-version: "5.0.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
+| `config-version` missing or older/different | Perform the migration, write `5.1.0_auto_migration`, and generate/update the migration report |
+| `config-version: "5.1.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
+| `config-version: "5.1.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
 
 The marker controls migration behavior rather than review status:
 
 ```yaml
 # Keep same-version automatic migration enabled, even after you have reviewed the config
-config-version: "5.0.0_auto_migration"
+config-version: "5.1.0_auto_migration"
 
 # Disable same-version automatic migration
-config-version: "5.0.0"
+config-version: "5.1.0"
 ```
 
 A later real plugin-version upgrade enters the new version's `_auto_migration` state again.
@@ -57,17 +91,17 @@ A later real plugin-version upgrade enters the new version's `_auto_migration` s
 
 `/kchat reload` validates YAML before stopping live services. Invalid YAML, tab/full-width-space indentation, or invalid `message-tokens.custom` structure rejects the reload and keeps the previous running config and UI language.
 
-5.0.0 contains the current KWC configuration surface, including the content-filter and Web Admin live-safe settings introduced during 5.0.0 development. On an actual version migration, KWC backs up a fixed older-version config, rebuilds from the current bundled `config.yml`, overlays the existing values, and marks the migrated file `5.0.0_auto_migration`. Exact `5.0.0` is the fixed same-version state; `5.0.0_auto_migration` keeps bundled-default reconstruction enabled on startup/reload.
+5.0.0 introduced the KWC configuration surface described by that release, including content-filter and Web Admin live-safe settings. In the 5.0.0 release, an actual version migration backed up a fixed older-version config, rebuilt from the bundled 5.0.0 `config.yml`, overlaid existing values, and marked the migrated file `5.0.0_auto_migration`. Exact `5.0.0` was the fixed same-version state; `5.0.0_auto_migration` kept same-version bundled-default reconstruction enabled on startup/reload.
 
 Bundled UTF-8 starter filter lists under `filter-lists/` are initialized once whenever `.kwc-defaults-initialized` is absent, including on a data directory that predates the feature. Existing or disabled list files are preserved, and starter lists deleted after initialization are not recreated.
 
-After review, use:
+For the historical 5.0.0 release, disabling same-version automatic migration used:
 
 ```yaml
 config-version: "5.0.0"
 ```
 
-The complete reference is `config-reference-5.0.0.yml`. It is an administrator-readable exact copy of the bundled default `config.yml` and is not used as migration input. `config-migration-5.0.0.yml` is regenerated from the current state on every startup/reload while `_auto_migration` remains enabled, so stale detected-version text is not retained. Its Difference section compares effective YAML values by setting path; comments, blank lines, indentation, quoting style, and line-position shifts are ignored. Only configured values that differ from the bundled default (plus operator/custom settings absent from the default) are shown. `_auto_migration` is not a review-state marker and may remain enabled after review.
+Its complete reference was `config-reference-5.0.0.yml`, and `config-migration-5.0.0.yml` was the corresponding 5.0.0 migration report. The localized `ui.language` presentation and parsed-value semantic Difference behavior described above are **5.1.0 behavior**, not a claim about the historical 5.0.0 report format.
 
 ## 4.7.0 upgrade
 

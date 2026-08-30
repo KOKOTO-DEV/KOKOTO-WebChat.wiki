@@ -1,6 +1,12 @@
 # Notifications Web Push
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+![Web Push flow](assets/web-push-flow.svg)
+
+> [!NOTE]
+> Account notification preferences are server-side, while a browser push subscription endpoint remains device-specific.
+
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 23. Browser Notifications and Web Push
 
@@ -37,3 +43,9 @@ Platform notes:
 
 - Android and desktop browsers: supported when HTTPS and Push API are available
 - iOS/iPadOS: usually requires opening an installed Home Screen web app
+
+## Standards and references
+
+- [KWC references and standards](References)
+- [RFC 8291 — Message Encryption for Web Push](https://www.rfc-editor.org/info/rfc8291/)
+- [RFC 8292 — VAPID for Web Push](https://www.rfc-editor.org/info/rfc8292/)

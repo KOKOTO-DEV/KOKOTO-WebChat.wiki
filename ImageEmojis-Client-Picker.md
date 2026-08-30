@@ -1,6 +1,6 @@
 # ImageEmojis Client Picker
 
-> KOKOTO WebChat **5.0.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 The ImageEmojis Picker is an **optional client-side companion mod** for ImageEmojis-Bero. KOKOTO WebChat itself does not require the client mod. Players without it can still receive/render server emoji through ImageEmojis-Bero and can use `/emojis list`; the picker only improves selection and insertion UX.
 
@@ -143,3 +143,10 @@ client-picker\build-target.bat forge-late
 ```
 
 Build fix 9 runs heavy targets sequentially to reduce ForgeGradle/Minecraft Mavenizer disk and memory pressure. On Windows, ensure there is adequate free space both on the project drive and on the drive containing `%USERPROFILE%\.gradle`.
+
+## Upstream references
+
+- [ImageEmojis on Modrinth](https://modrinth.com/plugin/image-emojis)
+- [ImageEmojis upstream source](https://github.com/MrQuackDuck/ImageEmojis)
+
+The upstream links describe ImageEmojis itself. KWC's picker/token/catalog synchronization behavior is KWC-specific.
