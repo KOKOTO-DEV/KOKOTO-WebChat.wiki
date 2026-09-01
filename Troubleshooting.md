@@ -101,7 +101,10 @@
 mvn clean package
 ```
 
-On Windows, `validate-release-windows.bat --bukkit` builds only the Bukkit/Paper artifact. Add `--fast` to skip `clean` and reuse build outputs/caches during development. Use `--parallel` to preserve clean/fast semantics while building Bukkit first (when selected) and then running the remaining selected loaders concurrently; `validate-release-windows.bat --parallel` is still a clean 45-JAR release gate. The console shows live target progress and detailed logs remain under `validation-logs/`.
+
+> `validate-release-windows.bat` and its required PowerShell helpers are included in the source archive. The separate `KWC-5.1.0-validation-tools.zip` contains development-only browser regression tooling and is not required to run release builds.
+
+On Windows, `validate-release-windows.bat --bukkit` builds only the Bukkit/Paper artifact. Add `--fast` to skip `clean` and reuse build outputs/caches during development. Use `--parallel` to preserve clean/fast semantics while building Bukkit first (when selected) and then running the remaining selected loaders concurrently; `validate-release-windows.bat --parallel` is still a clean 45-JAR release gate. The main console shows aggregate live target progress; `--parallel` also opens a separate live build window for each active platform, and detailed logs remain under `validation-logs/`.
 
 Output:
 
@@ -173,5 +176,5 @@ If BlueMap still loads an older KOKOTO WebChat addon version after updating, run
 
 For public servers, use HTTPS through Caddy or nginx. See:
 
-- `docs/CADDY_HTTPS_EN.md` and `examples/caddy/Caddyfile`
-- `docs/NGINX_HTTPS_EN.md` and `examples/nginx/kwc.conf`
+- `docs/en/CADDY_HTTPS.md` and `examples/caddy/Caddyfile`
+- `docs/en/NGINX_HTTPS.md` and `examples/nginx/kwc.conf`

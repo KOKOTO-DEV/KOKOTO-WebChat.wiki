@@ -3,6 +3,8 @@
 
 ![KOKOTO WebChat 5.1.0 architecture](assets/architecture-5.1.0.svg)
 
+[PNG](assets/architecture-5.1.0.png) · [SVG](assets/architecture-5.1.0.svg)
+
 > [!NOTE]
 > The figure is a visual index. The sections below remain the authoritative KWC-specific description.
 

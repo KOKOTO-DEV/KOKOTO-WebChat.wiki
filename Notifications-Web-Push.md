@@ -3,6 +3,8 @@
 
 ![Web Push flow](assets/web-push-flow.svg)
 
+[PNG](assets/web-push-flow.png) · [SVG](assets/web-push-flow.svg)
+
 > [!NOTE]
 > Account notification preferences are server-side, while a browser push subscription endpoint remains device-specific.
 

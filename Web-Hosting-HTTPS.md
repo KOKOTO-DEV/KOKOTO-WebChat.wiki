@@ -1,7 +1,7 @@
 # Web Hosting HTTPS
 
 
-![KWC deployment modes](assets/deployment-modes.svg)
+For the deployment-mode diagram and mode comparison, see [[Deployment-Modes]].
 
 > [!NOTE]
 > The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
@@ -108,7 +108,7 @@ To invert the normal layout, set `http.public-prefix: ""`, keep `frontend.standa
 /chat/  BlueMap
 ```
 
-For Caddy, `handle_path /chat/*` can proxy BlueMap `:8100`, followed by a catch-all `handle` for KWC `:8899`. See `docs/CADDY_HTTPS_EN.md` for the complete example.
+For Caddy, `handle_path /chat/*` can proxy BlueMap `:8100`, followed by a catch-all `handle` for KWC `:8899`. See `docs/en/CADDY_HTTPS.md` for the complete example.
 
 
 ### 6.3 Trusted Proxy Handling
@@ -126,7 +126,7 @@ Disable it after confirming the proxy and resolved client IP.
 
 ## Detailed references
 
-See the bundled `docs/CADDY_HTTPS_EN.md` and `docs/NGINX_HTTPS_EN.md` for complete reverse-proxy examples.
+See the bundled `docs/en/CADDY_HTTPS.md` and `docs/en/NGINX_HTTPS.md` for complete reverse-proxy examples.
 
 ## Official references
 

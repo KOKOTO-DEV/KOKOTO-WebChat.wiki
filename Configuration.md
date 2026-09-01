@@ -1,7 +1,7 @@
 # KOKOTO WebChat configuration reference
 
 
-![Configuration language migration](assets/config-language-migration.gif)
+For the configuration/language migration diagram and upgrade flow, see [[Updates-Migration]].
 
 > [!TIP]
 > Changing `ui.language` changes the **presentation language** of config/reference/migration output while preserving parsed operator values.
@@ -382,7 +382,7 @@ Relay v2 carries public chat and cross-server 1:1 DM/read receipts through `/rel
 
 On the first 5.0.0 → 5.1.0 migration KWC does **not** guess groups from the old flat relay topology. Legacy relay trust keys/peers/forwarding are retired, `server-relay.enabled` is reset to `false`, and the operator must define v2 groups before enabling relay again.
 
-See `docs/SERVER_RELAY_EN.md` for the complete protocol, trust, migration, forwarding and diagnostics reference.
+See `docs/en/SERVER_RELAY.md` for the complete protocol, trust, migration, forwarding and diagnostics reference.
 
 ## Discord relay options
 
@@ -575,7 +575,7 @@ This single flag controls both the PIP button and PIP execution. Browser URL/clo
 
 ## HTTP proxy / client IP
 
-`http.trusted-proxies` controls whether `X-Forwarded-For` is trusted. Keep it empty for direct HTTP. When using Caddy/Nginx on the same host, add `127.0.0.1` and `::1` as block-style YAML list entries. Set `http.log-client-ip-resolution: true` only temporarily to confirm the socket IP, forwarded header, and resolved client IP in the server console and `logs/latest.log`. See `docs/OPERATIONS_SECURITY_EN.md` for the full check procedure.
+`http.trusted-proxies` controls whether `X-Forwarded-For` is trusted. Keep it empty for direct HTTP. When using Caddy/Nginx on the same host, add `127.0.0.1` and `::1` as block-style YAML list entries. Set `http.log-client-ip-resolution: true` only temporarily to confirm the socket IP, forwarded header, and resolved client IP in the server console and `logs/latest.log`. See `docs/en/OPERATIONS_SECURITY.md` for the full check procedure.
 
 ## SSE connection limits
 
@@ -659,6 +659,6 @@ Existing configs that still contain legacy generated display names such as `Blue
 
 ### Overviewer adapter
 
-`adapters.overviewer` embeds KWC into an existing Minecraft Overviewer static web-map output. Overviewer is an external renderer, not a server plugin, so the same filesystem adapter is available on Bukkit, Fabric, NeoForge, and Forge without an Overviewer runtime dependency. KWC accepts only an existing `index.html` positively identified by Overviewer-specific markers/assets such as the `Minecraft-Overviewer` generator metadata, `overviewerConfig.js`, `overviewer.js`, and `overviewer.css`; a generic Leaflet page is not modified. For arbitrary output directories or Caddy/nginx document roots, set `web-root` to the server-visible shared/mounted Overviewer `outputdir`. An Overviewer render or `--update-web-assets` can regenerate `index.html`, so run `/kchat reload` afterward. Overviewer's `customwebassets` feature remains available for operators who maintain their own persistent template; KWC Stage 1 does not edit the Overviewer Python configuration.
+`adapters.overviewer` embeds KWC into an existing Minecraft Overviewer static web-map output. Overviewer is an external renderer, not a server plugin, so the same filesystem adapter is available on Bukkit, Fabric, NeoForge, and Forge without an Overviewer runtime dependency. KWC accepts only an existing `index.html` positively identified by Overviewer-specific markers/assets such as the `Minecraft-Overviewer` generator metadata, `overviewerConfig.js`, `overviewer.js`, and `overviewer.css`; a generic Leaflet page is not modified. For arbitrary output directories or Caddy/nginx document roots, set `web-root` to the server-visible shared/mounted Overviewer `outputdir`. An Overviewer render or `--update-web-assets` can regenerate `index.html`, so run `/kchat reload` afterward. Overviewer's `customwebassets` feature remains available for operators who maintain their own persistent template; KWC does not edit the Overviewer Python configuration.
 
 > **IP / router port-forwarding:** Direct map-adapter auto detection assumes the externally reachable KWC port is the same as `http.port` (default 8899). If a router maps a different public port, such as public `8900` → server `8899`, set that map adapter's `api-base-url` explicitly to `http://PUBLIC_IP:8900/api`. Standalone opened directly on the forwarded port can keep `api-base-url: ""` because it uses its current origin.

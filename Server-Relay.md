@@ -1,7 +1,9 @@
 # Server Relay — Protocol v2
 
 
-![Relay Protocol v2 flow](assets/relay-v2-flow.gif)
+![Relay Protocol v2 flow](assets/relay-v2-flow.svg)
+
+[Animated GIF](assets/relay-v2-flow.gif) · [PNG](assets/relay-v2-flow.png) · [SVG](assets/relay-v2-flow.svg)
 
 > [!WARNING]
 > Relay v2 is **hop-by-hop authenticated encryption, not end-to-end encryption**. Every forwarding KWC server is a trusted participant.

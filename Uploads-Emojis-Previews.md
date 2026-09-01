@@ -3,6 +3,8 @@
 
 ![Upload security pipeline](assets/upload-security-pipeline.svg)
 
+[PNG](assets/upload-security-pipeline.png) · [SVG](assets/upload-security-pipeline.svg)
+
 > [!CAUTION]
 > Upload checks are cumulative: authentication/policy, rate/size limits, media policy, and storage/public-URL rules must all succeed.
 
@@ -201,4 +203,4 @@ In 4.7.0 the emoji manager deliberately follows the same file-picker handoff as 
 
 ## SimpleNicks-Bero integration
 
-SimpleNicks-Bero affects player names rather than uploads. On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to show the nickname stored in Bukkit's display name. See [`docs/SIMPLENICKS_BERO_EN.md`](../docs/SIMPLENICKS_BERO_EN.md) and the [SimpleNicks-Bero fork](https://github.com/KOKOTO-DEV/SimpleNicks-Bero).
+SimpleNicks-Bero affects player names rather than uploads. On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to show the nickname stored in Bukkit's display name. See [`docs/en/SIMPLENICKS_BERO.md`](../docs/en/SIMPLENICKS_BERO.md) and the [SimpleNicks-Bero fork](https://github.com/KOKOTO-DEV/SimpleNicks-Bero).

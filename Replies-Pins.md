@@ -3,6 +3,8 @@
 
 ![Private Reply validation and relay identity](assets/private-reply-flow.svg)
 
+[PNG](assets/private-reply-flow.png) · [SVG](assets/private-reply-flow.svg)
+
 > [!IMPORTANT]
 > Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.
 

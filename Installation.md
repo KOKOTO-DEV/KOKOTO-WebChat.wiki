@@ -1,7 +1,7 @@
 # Installation
 
 
-![KWC deployment modes](assets/deployment-modes.svg)
+For the deployment-mode diagram and mode comparison, see [[Deployment-Modes]].
 
 > [!NOTE]
 > The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
@@ -26,7 +26,7 @@ Optional integrations:
 - SimpleNicks-Bero on Bukkit/Paper-family servers for nickname display through `player-display.mode: "display-name"`
 - Caddy or Nginx for a public HTTPS deployment
 
-For public servers, do not expose KWC port `8899` directly to the Internet. Bind KOKOTO WebChat to `127.0.0.1:8899` and publish it through an HTTPS reverse proxy. If ImageEmojis-Bero is used, its separate resource-pack `webServerPort` (commonly TCP 5000) must still be reachable by Minecraft clients according to the ImageEmojis deployment model; see `docs/IMAGEEMOJIS_BERO_1_9_0_EN.md`.
+For public servers, do not expose KWC port `8899` directly to the Internet. Bind KOKOTO WebChat to `127.0.0.1:8899` and publish it through an HTTPS reverse proxy. If ImageEmojis-Bero is used, its separate resource-pack `webServerPort` (commonly TCP 5000) must still be reachable by Minecraft clients according to the ImageEmojis deployment model; see `docs/en/IMAGEEMOJIS_BERO_1_9_0.md`.
 
 ## 3. Installation and First Enable
 

@@ -1,7 +1,7 @@
 # Group Chat
 
 
-![Private Reply validation and relay identity](assets/private-reply-flow.svg)
+For the private Reply validation and relay-identity diagram, see [[Replies-Pins]].
 
 > [!IMPORTANT]
 > Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.

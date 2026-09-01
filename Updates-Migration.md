@@ -1,7 +1,9 @@
 # Updates Migration
 
 
-![Configuration language migration](assets/config-language-migration.gif)
+![Configuration language migration](assets/config-language-migration.svg)
+
+[Animated GIF](assets/config-language-migration.gif) · [PNG](assets/config-language-migration.png) · [SVG](assets/config-language-migration.svg)
 
 > [!TIP]
 > Changing `ui.language` changes the **presentation language** of config/reference/migration output while preserving parsed operator values.

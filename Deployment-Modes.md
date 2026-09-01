@@ -3,6 +3,8 @@
 
 ![KWC deployment modes](assets/deployment-modes.svg)
 
+[PNG](assets/deployment-modes.png) · [SVG](assets/deployment-modes.svg)
+
 > [!NOTE]
 > The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
 
