@@ -71,7 +71,7 @@ After saving, use **Test** in the same Filter screen. It evaluates both TXT list
 Mapping keys are merged into the rule's target words automatically. When a custom rule and a TXT list match the same span, the custom rule has priority; a separate non-overlapping `block` hit elsewhere in the message still blocks the whole message.
 
 
-Web Admin adds **Filter** and **Settings** tabs. Filter controls scopes, anti-evasion options, filter-word list files with per-list Block/Filter mode, custom rule CRUD, and no-send testing. Settings exposes only live-safe guest/CAPTCHA, authentication/session, user-profile, upload, and Discord administrator-alert values. `moderation.*` and relay/network/adapter topology remain config-file only. The corresponding game commands are `/kchat filter ...` and `/kchat settings ...`.
+Web Admin adds **Filter** and **Settings** tabs. Filter controls scopes, anti-evasion options, filter-word list files with per-list Block/Filter mode, custom rule CRUD, and no-send testing. Settings exposes only live-safe guest/CAPTCHA, authentication/session, user-profile, server-wide typing-indicator policy and the optional per-account typing-display permission, upload, and Discord administrator-alert values. `moderation.*` and relay/network/adapter topology remain config-file only. The corresponding game commands are `/kchat filter ...` and `/kchat settings ...`.
 
 Changing `auth.remember-session-days` recalculates existing USER/MODERATOR sessions from their original `createdAt`; changing `admin.admin-session-expire-hours` independently recalculates ADMIN sessions. `0` means unlimited for both USER/MODERATOR and ADMIN session lifetime settings. Sessions already expired are never resurrected, and sessions older than a newly shortened lifetime expire immediately. The same policy is applied on startup/reload after editing `config.yml`.
 
@@ -98,7 +98,7 @@ update-check:
   enabled: true
 ```
 
-When enabled, KOKOTO WebChat checks Modrinth for a newer stable release in the background on Bukkit, Fabric, NeoForge, and Forge. During the current project-address transition KWC 5.1.0 queries `kokoto-webchat` first and falls back to `bluemapwebchat` when the canonical project is unavailable. BMWC remains a real update source until the transition is complete, and only failure of both sources generates an update-check warning. An OP or a player with `kwc.update.notify` also triggers a rate-limited refresh on login, so a newly published release is not dependent only on the periodic result. For
+When enabled, KOKOTO WebChat checks canonical Modrinth `kokoto-webchat` for a newer stable release in the background on Bukkit, Fabric, NeoForge, and Forge. Starting with 5.2.0, legacy BMWC project addresses are no longer queried as update sources. An OP or a player with `kwc.update.notify` also triggers a rate-limited refresh on login, so a newly published release is not dependent only on the periodic result. For
 ## Deployment modes
 
 ### BlueMap addon
@@ -234,7 +234,7 @@ message-tokens:
 
 ## Message search
 
-`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. With `config-version: "5.1.0_auto_migration"`, missing search settings are inserted automatically on startup/reload. If same-version automatic migration has been disabled with exact `config-version: "5.1.0"`, add the missing keys manually or re-enable `_auto_migration`.
+`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. With `config-version: "5.2.0_auto_migration"`, missing search settings are inserted automatically on startup/reload. If same-version automatic migration has been disabled with exact `config-version: "5.2.0"`, add the missing keys manually or re-enable `_auto_migration`.
 
 
 ## Direct message threads
@@ -262,6 +262,12 @@ direct-message:
 ## UI time zone
 
 `ui.time-zone` controls the time zone used for chat timestamps. Use `local` for the browser/device time zone, `UTC`, or an IANA time zone such as `Asia/Seoul`. Invalid values fall back to local time in the web UI.
+
+## Saved conversations
+
+`chat.conversation-archive.enabled` defaults to `true`. When `false`, KWC does not register archive API routes, does not open or create `conversation-archives.db`, and does not render Saved-conversation controls into the web UI DOM. Existing archive data is left untouched. Saved snapshots do not expire through ordinary chat retention. Storage is bounded with `chat.conversation-archive.max-archives-per-user` (default 100, allowed 1-1000), `chat.conversation-archive.max-messages-per-archive` (default 1000, allowed 1-10000), and `chat.conversation-archive.max-messages-per-user` (default 10000, allowed 1-100000). Out-of-range values are clamped; if the account-total limit is lower than the per-archive limit, the smaller account-total quota wins. Lowering a quota never deletes or hides existing snapshots; new saves are rejected until they fit the active limits.
+
+`emoji.favorites.enabled` controls whether the Favorites pseudo-folder and star buttons are created. `emoji.favorites.storage` is `account` (default; signed-in account `user-preferences`, independent of chat-history DB/JSONL selection) or `browser` (browser localStorage). `emoji.favorites.max-per-account` defaults to 100; `0` means unlimited and positive values set the retained-item limit for both account and browser storage.
 
 ## Options where 0 means unlimited/no maximum
 
@@ -343,7 +349,7 @@ A local game sender name suggests `/w <realName> ` when clicked. Linked web-user
 
 ## Server relay configuration
 
-KOKOTO WebChat 5.1.0 uses **Relay Protocol v2**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`, and peer entries contain only `id`, `url`, and `enabled`. There is no `peers[].secret`.
+KOKOTO WebChat 5.2.0 uses the Relay v2 trust/encryption model with **Relay Protocol 2.1**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`, and peer entries contain only `id`, `url`, and `enabled`. There is no `peers[].secret`.
 
 ```yaml
 server-relay:
@@ -429,7 +435,7 @@ This is an administrator-wide alert policy, not a per-user Discord notification.
 
 ## Pin/delete action toggle
 
-Per-message pin/delete buttons are hidden by default to avoid accidental clicks. ADMIN/MOD users can open the admin panel and use the pin/delete action toggle next to the web-history clear button. The toggle is not persisted and resets to off after refresh.
+Per-message pin/delete buttons are hidden by default to avoid accidental clicks. ADMIN/MOD users can open the admin panel and use the pin/delete action toggle next to the Delete all public chat history button. The toggle is not persisted and resets to off after refresh.
 
 ## UI
 
@@ -473,11 +479,11 @@ When `strip-colors: false`, Minecraft legacy color codes are rendered only for a
 
 ### ImageEmojis-Bero 1.9.x
 
-For Bukkit/Paper-family servers, KWC can share `plugins/KOKOTO-WebChat/emojis` with [ImageEmojis-Bero](https://github.com/KOKOTO-DEV/ImageEmojis-Bero). The important integration values are `serverIp`, `webServerPort`, `emojisFolder: /KOKOTO-WebChat/emojis`, `templateFormat: ':<emoji>:'`, and `replaceInCommands: true`. The ImageEmojis resource-pack HTTP host/port must be reachable by Minecraft clients and is separate from KWC's web port. See `IMAGEEMOJIS_BERO_1_9_0_EN.md`. General ImageEmojis installation/operation belongs to the [upstream project](https://github.com/MrQuackDuck/ImageEmojis).
+For Bukkit/Paper-family servers, KWC can share `plugins/KOKOTO-WebChat/emojis` with [ImageEmojis-Bero](https://github.com/KOKOTO-DEV/ImageEmojis-Bero). The important integration values are `serverIp`, `webServerPort`, `emojisFolder: /KOKOTO-WebChat/emojis`, `templateFormat: ':<emoji>:'`, and `replaceInCommands: true`. The ImageEmojis resource-pack HTTP host/port must be reachable by Minecraft clients and is separate from KWC's web port. See `docs/en/IMAGEEMOJIS_BERO_1_9_0.md` in the source package. General ImageEmojis installation/operation belongs to the [upstream project](https://github.com/MrQuackDuck/ImageEmojis).
 
 ### SimpleNicks-Bero
 
-On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to use nicknames rendered into Bukkit display names by [SimpleNicks-Bero](https://github.com/KOKOTO-DEV/SimpleNicks-Bero). KWC keeps the real linked identity/UUID separately. See `SIMPLENICKS_BERO_EN.md`; use the [upstream SimpleNicks documentation](https://github.com/Simplexity-Development/SimpleNicks) for normal installation and operation.
+On Bukkit/Paper-family servers, set `player-display.mode: "display-name"` to use nicknames rendered into Bukkit display names by [SimpleNicks-Bero](https://github.com/KOKOTO-DEV/SimpleNicks-Bero). KWC keeps the real linked identity/UUID separately. See `docs/en/SIMPLENICKS_BERO.md` in the source package; use the [upstream SimpleNicks documentation](https://github.com/Simplexity-Development/SimpleNicks) for normal installation and operation.
 
 ## Command panel
 
@@ -555,6 +561,8 @@ Signed-in users can save visual settings such as theme, font, font size, colors,
 `notifications` controls the shared notification defaults and server-side allow limits for both browser notifications and mobile/background Web Push. `notifications.enabled` is the single default on/off switch for both delivery paths; the old `browser-notifications.*` and `web-push.notify-*` keys are only read as legacy migration/compatibility input. Leave `notify-*` values `true` to let users choose in Chat settings, or set one to `false` to block that notification type even if a user enables it. When `notify-system` is allowed, users can choose all server notifications, join/leave only, or off. Since 5.0.0, signed-in users' notification-type and keyword choices are stored once at account level and reused across browsers/devices; the existing browser values are promoted on first initialization. Guests keep browser-local preferences. Each device's Web Push subscription still stores only the delivery endpoint/filter data needed for background delivery.
 
 `web-push` stores Web Push transport settings such as VAPID keys, subject, subscription file, TTL, and default push title. It can send background/mobile push notifications through Service Worker + Push API when HTTPS or localhost, browser permission, and push support are available. Android/desktop browsers can enable it from either the BlueMap addon or the standalone page when the current origin supports Service Worker + Push API. Ordinary iOS/iPadOS browser tabs do not support Web Push; on iOS/iPadOS only try it from a page added to the Home Screen and opened as a web app, and treat unsupported behavior as a platform limitation. If VAPID keys are left empty while `notifications.enabled: true`, the plugin creates persistent keys in `web-push-vapid.properties`. Set `web-push.subject` to real VAPID contact information such as `mailto:admin@example.com` or `https://map.example.com`; arbitrary text is not recommended and may be rejected or distrusted by push services. Browser or OS warnings such as “may be spam” are controlled by the device/browser and cannot be disabled by the plugin. A stable HTTPS domain, meaningful notification title/body, conservative notification filters, and avoiding repeated test notifications can reduce the chance of that warning.
+
+`notifications.notify-reactions` is the single **Reactions** Chat-settings category shared by live browser notifications and background/mobile Web Push. A device uses only delivery paths supported by its browser/environment.
 
 ## PIP
 

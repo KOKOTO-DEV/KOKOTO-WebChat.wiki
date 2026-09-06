@@ -8,7 +8,7 @@
 > [!NOTE]
 > The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · shared/Bukkit Java **17** baseline · Fabric/NeoForge exact targets Java **17/21/25** · Forge exact targets Java **17/21/25**
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · shared/Bukkit Java **17** baseline · Fabric/NeoForge exact targets Java **17/21/25** · Forge exact targets Java **17/21/25**
 
 ## 5. Choose a Deployment Mode
 

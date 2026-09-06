@@ -1,6 +1,6 @@
 # Accounts Login
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 10. Account Linking and Login
 

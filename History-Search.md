@@ -1,6 +1,13 @@
 # History Search
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+
+![History search and navigation flow](assets/history-search-navigation.svg)
+
+[PNG](assets/history-search-navigation.png) · [SVG](assets/history-search-navigation.svg)
+
+Search results are not a detached client-only index. KWC applies server-side visibility/filter rules, reads the history store, then loads an authoritative around-history slice before the browser performs virtual-scroll navigation/highlighting.
 
 ## 9. History and Search
 

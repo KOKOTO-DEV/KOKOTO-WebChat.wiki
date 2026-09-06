@@ -1,6 +1,13 @@
 # Administration Security
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+
+![Administration and HTTP security boundary](assets/admin-security-boundary.svg)
+
+[PNG](assets/admin-security-boundary.png) · [SVG](assets/admin-security-boundary.svg)
+
+The administration UI is only the presentation layer. HTTP boundary checks, client-IP resolution, session/role authorization, handler policy, persistence, and audit logging remain server-side enforcement points.
 
 ## 28. Administrator and Moderator Features
 
@@ -160,5 +167,5 @@ Previous experiments in these areas caused pinned-state issues or repeated first
 
 ## Filter and live Settings panels
 
-ADMIN accounts can use Web Admin **Filter** and **Settings**. Filter manages content-filter scopes, anti-evasion controls, rule CRUD, and no-send testing. Settings exposes live-safe guest/CAPTCHA, authentication/session, upload/content-filter values, 5.0.0 user-profile limits, and administrator Discord keyword-alert policy. Discord network/bot topology itself (credentials/normal relay wiring), server relay, HTTP, and map-adapter topology remain config-file only. Bukkit/NeoForge expose dedicated `kwc.admin.filter` and `kwc.admin.settings` permissions, while the main `kwc.admin` permission covers these operations for normal administrator use.
+ADMIN accounts can use Web Admin **Filter** and **Settings**. Filter manages content-filter scopes, anti-evasion controls, rule CRUD, and no-send testing. Settings exposes live-safe guest/CAPTCHA, authentication/session, upload/content-filter values, 5.0.0 user-profile limits, server-wide typing-indicator policy plus the optional account-level display-control gate, and administrator Discord keyword-alert policy. Discord network/bot topology itself (credentials/normal relay wiring), server relay, HTTP, and map-adapter topology remain config-file only. Bukkit/NeoForge expose dedicated `kwc.admin.filter` and `kwc.admin.settings` permissions, while the main `kwc.admin` permission covers these operations for normal administrator use.
 

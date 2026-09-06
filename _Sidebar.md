@@ -1,8 +1,9 @@
-# KOKOTO WebChat 5.1.0
+# KOKOTO WebChat 5.2.0
 
 ## User
 - [Home](Home)
 - [Public Chat](Public-Chat)
+- [Reactions](Reactions)
 - [Accounts Login](Accounts-Login)
 - [Guest Chat](Guest-Chat)
 - [Direct Messages](Direct-Messages)
@@ -29,5 +30,5 @@
 - [Troubleshooting](Troubleshooting)
 
 ## Technical
-- [Architecture 5.1.0](Architecture-5.1.0)
+- [Architecture (5.2.0)](Architecture-5.2.0)
 - [References](References)

@@ -1,4 +1,4 @@
-# Server Relay — Protocol v2
+# Server Relay — Protocol 2.1
 
 
 ![Relay Protocol v2 flow](assets/relay-v2-flow.svg)
@@ -26,7 +26,11 @@ sequenceDiagram
 
 </details>
 
-KOKOTO WebChat 5.1.0 replaces the 5.0.0 flat relay trust model with **Relay Protocol v2**. Public chat and cross-server 1:1 DM/read receipts use the same group-scoped authenticated transport. Group-chat rooms remain local and are not server-relayed.
+KOKOTO WebChat 5.2.0 uses **Relay Protocol 2.1**, a backward-compatible 2.x capability revision over the Relay v2 trust/encryption model introduced in 5.1.0. Protocol major `2` remains the wire-compatibility boundary. 2.1 advertises `public`, `dm`, `read`, `reaction`, `reaction-authority`, and `typing`; product version is diagnostic only. Public chat and cross-server 1:1 DM/read receipts share the group-scoped authenticated transport, public reactions, targeted cross-server DM reactions, and remote DM typing use 2.1 extensions, and group-chat rooms remain local.
+
+## Reaction request vs committed state
+
+Relay 2.1 advertises the `reaction-authority` capability in addition to `reaction`. A remote reaction is a targeted request to the message-origin server, not an optimistic fan-out mutation. The origin validates/persists it and then emits the committed state. If the owner cannot be reached, the requesting server keeps a bounded pending/outbox request rather than showing an unconfirmed count. See [Public Message Reactions](Reactions) for direct and multi-hop sequence diagrams.
 
 ## Trust model
 
@@ -113,7 +117,7 @@ server-relay:
 
 Direct relay uses 5.0.0-style request-by-request authentication. Each `/relay/v2/message` request is independently authenticated/encrypted. The remote server must still list the sender in the same group with the same shared secret so the request can be authenticated and decrypted. `/relay/v2/handshake` is a stateless diagnostic identity/health probe only and never creates, retains, enables, or disables a direct route. The optional probe request binds:
 
-- protocol `2` and product version `5.1.0`;
+- protocol major `2` plus protocol revision `2.1`; product version is diagnostic only;
 - `group-id`;
 - sender server ID;
 - target server ID;
@@ -130,7 +134,11 @@ Endpoints:
 /relay/v2/message
 ```
 
-Legacy v1 endpoints (`/relay/handshake`, `/relay/receive`, `/relay/dm/receive`, `/relay/dm/read`) return **HTTP 426** and advertise protocol `2` / version `5.1.0`.
+Legacy v1 endpoints (`/relay/handshake`, `/relay/receive`, `/relay/dm/receive`, `/relay/dm/read`) return **HTTP 426** and advertise protocol major `2` / revision `2.1`.
+
+## Protocol revision and capabilities
+
+`X-KWC-Relay-Version: 2` is the major wire-compatibility family. `X-KWC-Relay-Protocol: 2.1` and `X-KWC-Relay-Capabilities` advertise the current revision and optional `reaction`/`typing` extensions. Product version is diagnostic only; common v2 public/DM/read traffic remains the compatibility baseline.
 
 ## Message encryption and authentication
 

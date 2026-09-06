@@ -8,7 +8,7 @@
 > [!CAUTION]
 > Upload checks are cumulative: authentication/policy, rate/size limits, media policy, and storage/public-URL rules must all succeed.
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 19. File and Clipboard Uploads
 
@@ -43,7 +43,7 @@ Clipboard modes:
 - `insert`: insert the uploaded URL into the composer
 - `send`: send immediately after upload
 
-See `UPLOAD_SECURITY_EN.md` for security guidance.
+See `docs/en/UPLOAD_SECURITY.md` in the source package for security guidance.
 
 ## 20. Media and Link Previews
 
@@ -189,7 +189,7 @@ Recommended refresh order after emoji changes:
 /emojis update
 ```
 
-Reconnect if the resource pack must be refreshed. See `IMAGEEMOJIS_BERO_1_9_0_EN.md` for full details.
+Reconnect if the resource pack must be refreshed. See `docs/en/IMAGEEMOJIS_BERO_1_9_0.md` in the source package for full details.
 
 ## Administrator Multi-file Emoji Upload
 

@@ -1,6 +1,13 @@
 # Public Chat
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+
+![Public message lifecycle](assets/public-message-flow.svg)
+
+[PNG](assets/public-message-flow.png) · [SVG](assets/public-message-flow.svg)
+
+The diagram shows the common ingress, authoritative history, SSE/game delivery, and optional Relay/Discord paths. Reactions are separate message state and follow the authority flow documented below.
 
 ## 8. Public Chat
 
@@ -81,3 +88,10 @@ The server-side processor is shared by normal chat, direct messages, group chat,
 
 KWC 5.0.0 applies one shared filter to game-origin and web-origin public chat, with the same engine available for group chat and optional DM. Bulk filter words can be stored as UTF-8 `filter-lists/*.txt` files, one word per line; blank lines and `#` comments are ignored. Each list defaults to Block, and Web Admin can switch it to Filter mode to mask matches with `content-filter.mask.text`. Custom `content-filter.rules` in `config.yml` remain available for block/mask/replace behavior, shared or random replacement candidates, and per-word mappings. Unicode-aware compact/interleave matching catches spacing, punctuation, compatibility characters, and bounded inserts such as `욕1설`. Registered KWC emoji tokens are protected from block/filter matching; an unregistered token-shaped string such as `:fake:` remains ordinary filterable text. Manage list files and custom rules in Web Admin **Filter** or use `/kchat filter ...` for custom-rule operational changes.
 
+
+
+## Reactions
+
+Signed-in users can add or remove Unicode and KWC custom-emoji reactions on public messages. The empty-state `+` is a compact elevated control that changes the normal 8 px message rhythm by only about 2 px; when reactions are disabled the empty control is not rendered and normal spacing is unchanged. The picker supports categories/search, stays anchored across rerenders, and still closes on outside click. Administration is available only under **Admin > Emojis > Reaction icons**.
+
+For local/remote authority, direct and multi-hop routing, offline outbox behavior, author-only game/Web notifications, system-message behavior, and diagrams, see **[Public Message Reactions](Reactions)**.

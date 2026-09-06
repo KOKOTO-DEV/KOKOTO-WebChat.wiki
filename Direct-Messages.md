@@ -6,7 +6,14 @@ For the private Reply validation and relay-identity diagram, see [[Replies-Pins]
 > [!IMPORTANT]
 > Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.
 
-> KOKOTO WebChat **5.1.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+
+
+![Private conversation message, read, typing, relay and archive flow](assets/private-conversation-flow.svg)
+
+[PNG](assets/private-conversation-flow.png) · [SVG](assets/private-conversation-flow.svg)
+
+This summary separates persisted private messages/replies from ephemeral typing state and shows where cross-server DM relay, read acknowledgement, and personal archive snapshots attach to the same conversation service.
 
 ## 15. Direct Messages
 
@@ -67,3 +74,13 @@ Normal successful delivery is not labeled. `Sending` appears only while a local 
 ### 15.3 Reply metadata
 
 Web DM messages support a real reply relationship, not only command routing. Selecting Reply records the target message, the server verifies that it belongs to the same DM thread, stores a canonical sender/preview snapshot, renders the reference in the conversation, and lets the browser jump to the original message when that local original is available. Reply metadata survives restart. For cross-server DMs, KWC transports a stable relay message ID rather than a server-local database ID; the receiving server resolves that stable ID to its own local message row. If retention later removes the original, the stored sender/preview snapshot can still be displayed.
+
+
+## Typing indicator
+
+Typing state is ephemeral and event-driven. The server administrator controls Open chat, DM, and Group chat independently in Web Admin **Settings** or `chat.typing-indicator.*`; defaults are Open chat OFF, DM ON, and Group chat ON. `chat.typing-indicator.user-display-control` defaults OFF. When enabled by the administrator, signed-in users get one account-stored **Typing indicators** preference; turning it off hides incoming typing indicators on that viewer’s screen only and does not suppress that user’s own typing transmission. The first input activity starts a five-second indicator window; additional keystrokes inside that window do not create more network traffic. No polling or persistent typing record is used. The sender never sees their own typing state. The rounded high-opacity indicator floats above the composer, follows the normal display-name/original-name toggle, strips formatting tags from shown names, and scales to about 80% of the user chat font without going below the base UI font. Group chat shows names only while they fit on one line and falls back to a localized participant count for multiple long names. Public and remote-DM typing use Relay Protocol 2.1 when applicable.
+
+
+## Saved conversations
+
+When `chat.conversation-archive.enabled: true` (default), use the conversation **Settings** menu to start saving a range or open **Saved conversations**. When the server disables it, those controls are not rendered and the archive API is unavailable. Select the first and last message; KWC validates the range against the server-side conversation store before creating the private snapshot. Administrator lock/deletion policy takes precedence. Attachments are not duplicated; printable/PDF output uses an original image only while it remains available, keeps other attachments as links, and marks missing originals unavailable. Server owners can bound storage with `max-archives-per-user`, `max-messages-per-archive`, and `max-messages-per-user` under `chat.conversation-archive`; saved snapshots do not otherwise expire through normal chat retention.
