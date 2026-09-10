@@ -1,6 +1,6 @@
 # KOKOTO WebChat Wiki
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · server-side multi-platform web chat
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · server-side multi-platform web chat
 
 KOKOTO WebChat runs on Bukkit/Paper/Spigot, Fabric, NeoForge and exact-target Forge builds. It can publish a standalone web client and can also integrate with supported map frontends. Core chat features do not require a client mod.
 
@@ -8,16 +8,17 @@ KOKOTO WebChat runs on Bukkit/Paper/Spigot, Fabric, NeoForge and exact-target Fo
 
 The Wiki is divided into **User**, **Installation & Operations**, and **Technical** sections. Start with the User pages for normal chat usage; administrators should use Installation/Operations for deployment, HTTPS, configuration, relay, permissions, backup and troubleshooting; implementation details are documented under the Architecture and technical reference pages.
 
-## 5.2.0 highlights
+## 5.3.0 highlights
 
-- Relay Protocol **2.1** separates the protocol revision from the KWC product version while keeping Relay v2 group trust and authenticated encryption. Protocol major 2 remains the compatibility boundary; 2.1 advertises public/DM/read/reaction/typing capabilities.
-- Logged-in users can add Unicode/KWC custom-emoji reactions to public, DM, and normal group messages. Public relay reactions use stable relay IDs; cross-server DM reactions are targeted only to the participant server; reaction updates replace only the reaction bar.
-- DM/group `typing...` is event-driven with a five-second window, no polling/persistence, self exclusion, and count fallback for multiple long group names.
-- **Saved conversations** can snapshot a validated public/DM/group range and export a KWC-styled printable/PDF view. Administrator source deletion/room deletion and private-room lock policy remain authoritative; attachment bytes are not copied.
-- Private-room headers keep member count, Settings and Leave stable while long titles ellipsize; Invite, saved conversations, hide and management actions are consolidated under Settings according to permission.
-- Public/DM/group bottom-follow uses a 32 px threshold. Compose-panel layout movement preserves the viewport and does not itself force an immediate jump to the bottom.
-- Security hardening covers guest-disabled history/SSE visibility, trusted-proxy client-IP resolution, exact leaf API routing and minimized unauthenticated config projection.
-- Current update/download addresses use KOKOTO WebChat only; BMWC addresses are historical migration references.
+- Chat Events support multiple simultaneous First come and Lottery events, Web and `/kchat game` management, local-or-Relay announcements, persisted results, and safe deletion/tombstone handling.
+- DM and group conversations can search the full stored history with the public-search interaction pattern.
+- DM message-level hide-for-me is removed: users may delete only messages they sent. Relay Protocol **2.2** adds a targeted `delete` capability for sender-owned cross-server DM deletion while keeping protocol major 2 compatibility.
+- Group rooms use room-local `owner/admin/member` roles, support room pins visible to all members, and use real room-wide message deletion.
+- Compact user lists show one representative presence state with **Game > Web > Offline** priority; profile details show Game and Web separately. Users can choose Online/Busy/Offline, and Offline masks the underlying states from other users server-side. Profile cards support a short introduction plus optional custom image or Minecraft Head.
+- Public/DM/group use the same transparent edge-resize behavior without resize-lock controls. The 5.2.1 BlueMap refresh recovery, `@Mention` label fix and themed 12px emoji horizontal scrollbar are retained.
+- Maintainable frontend source is split under `frontend/inner/`; generated `inner.js` and all eight wrappers are synchronized by `tools/build-inner-bundle.js`.
+
+See **[Chat Events](Chat-Events)** for event lifecycle and Relay routing, and **[User Profiles](User-Profiles)** for profile-card, avatar, presence privacy, and DM-button behavior.
 
 ## Safe configuration reload
 
@@ -29,4 +30,4 @@ The Wiki is divided into **User**, **Installation & Operations**, and **Technica
 - CurseForge: `https://www.curseforge.com/minecraft/bukkit-plugins/kokoto-webchat`
 - GitHub: `https://github.com/KOKOTO-DEV/KOKOTO-WebChat`
 
-BlueMapWebChat was renamed to KOKOTO WebChat in 5.0.0. Existing BMWC data can still serve as migration input where documented, but Relay Protocol v1 is not compatible with the Relay v2/2.1 family.
+BlueMapWebChat was renamed to KOKOTO WebChat in 5.0.0. Existing BMWC data can still serve as migration input where documented, but Relay Protocol v1 is not compatible with the Relay v2 family.

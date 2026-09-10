@@ -1,6 +1,6 @@
 # Guest Chat
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 12. Guest Chat and Captcha
 
@@ -23,10 +23,22 @@ Captcha:
 ```yaml
 captcha:
   mode: "math"
+  math-complexity: "normal"
   expire-seconds: 120
   require-on-each-message: false
   pass-valid-minutes: 120
 ```
+
+`captcha.mode` supports four built-in modes and does not require an external CAPTCHA provider:
+
+- `off`: disable guest CAPTCHA.
+- `math`: an arithmetic expression shown directly as `a op b = ?` without a language-dependent `Solve:` prefix.
+- `text`: a short case-insensitive code using an ambiguity-reduced letter/number alphabet.
+- `mixed`: randomly issue either a math or text challenge.
+
+`captcha.math-complexity` applies whenever a math challenge is issued, including `mixed`: `easy` uses single-digit addition/subtraction, `normal` adds moderate addition/subtraction/multiplication, and `hard` adds larger operands plus exact-integer division. Text challenges use a localized prompt such as **Enter code:** while the code itself remains language-neutral.
+
+`expire-seconds` keeps its existing semantics, including immediate/effectively expired challenges when configured as `0` or a negative value. `require-on-each-message` and `pass-valid-minutes` continue to control whether a successful challenge can be reused.
 
 Guest/IP moderation commands:
 

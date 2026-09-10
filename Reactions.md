@@ -1,6 +1,6 @@
 # Public Message Reactions
 
-> KOKOTO WebChat **5.2.0** · Relay Protocol **2.1** reaction-authority extension
+> KOKOTO WebChat **5.3.0** · Relay Protocol **2.1** reaction-authority extension
 
 
 ## Visual overview
@@ -151,4 +151,4 @@ The two reaction behavior toggles use the same rounded themed Admin setting rows
 - [Public Chat](Public-Chat)
 - [Server Relay](Server-Relay)
 - [Notifications / Web Push](Notifications-Web-Push)
-- [Architecture 5.2.0](Architecture-5.2.0)
+- [Architecture 5.3.0](Architecture-5.3.0)

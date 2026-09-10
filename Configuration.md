@@ -73,6 +73,10 @@ Mapping keys are merged into the rule's target words automatically. When a custo
 
 Web Admin adds **Filter** and **Settings** tabs. Filter controls scopes, anti-evasion options, filter-word list files with per-list Block/Filter mode, custom rule CRUD, and no-send testing. Settings exposes only live-safe guest/CAPTCHA, authentication/session, user-profile, server-wide typing-indicator policy and the optional per-account typing-display permission, upload, and Discord administrator-alert values. `moderation.*` and relay/network/adapter topology remain config-file only. The corresponding game commands are `/kchat filter ...` and `/kchat settings ...`.
 
+### Ordinary-user own-message deletion
+
+`moderation.allow-user-self-message-delete` defaults to `false`. When enabled, ordinary users may delete messages they sent in public chat, DM, and group chat. DM deletion remains sender-only. Group members additionally need the room-local member-self-delete policy and room message deletion enabled. `moderation.self-message-delete-window-minutes` defaults to `0`, meaning no time limit; a positive value limits ordinary-user self-deletion to that many minutes after sending. ADMIN/MODERATOR deletion is not limited by this timer.
+
 Changing `auth.remember-session-days` recalculates existing USER/MODERATOR sessions from their original `createdAt`; changing `admin.admin-session-expire-hours` independently recalculates ADMIN sessions. `0` means unlimited for both USER/MODERATOR and ADMIN session lifetime settings. Sessions already expired are never resurrected, and sessions older than a newly shortened lifetime expire immediately. The same policy is applied on startup/reload after editing `config.yml`.
 
 `upload.filename-mode` is `random` by default. `original` preserves a sanitized Unicode original filename for new uploads, removes unsafe path/control/filesystem characters, and uses `-2`, `-3`, ... suffixes on collisions without overwriting existing files. Existing uploads are not renamed.
@@ -234,7 +238,7 @@ message-tokens:
 
 ## Message search
 
-`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. With `config-version: "5.2.0_auto_migration"`, missing search settings are inserted automatically on startup/reload. If same-version automatic migration has been disabled with exact `config-version: "5.2.0"`, add the missing keys manually or re-enable `_auto_migration`.
+`/history/search` and the in-chat search modal are available for message text and sender searches when stored history is enabled. The search options section can filter by date/time range, sender, source, and system/event inclusion. The search button is in the floating chat-panel area so the input row stays compact, and search results use a scrollable list with the configured chat theme/font settings. Search results can jump to the matching message using the existing history-around navigation. i18n-backed system/event messages are searched and displayed in the requested web UI language when possible. Search can be disabled with `search.enabled`, and the single `search.result-limit` setting controls both the web UI result count and the `/history/search` API limit. There is no separate internal maximum: setting it to 2000 returns up to 2000 results, while setting it to 10 returns up to 10. Very large values such as 10000 or 100000 are accepted, but they can slow searches, increase response size, and add significant CPU, memory, and database load. The default is 50, and 50-200 is recommended for normal use. With `config-version: "5.3.0_auto_migration"`, missing search settings are inserted automatically on startup/reload. If same-version automatic migration has been disabled with exact `config-version: "5.3.0"`, add the missing keys manually or re-enable `_auto_migration`.
 
 
 ## Direct message threads
@@ -255,7 +259,7 @@ direct-message:
 
 `group-chat.admin-audit.enabled` is an independent, default-off group-content access switch added in 4.6.3. It still requires the account to be listed in `private-chat-super-admins`. The administrator view is read-only, does not require room membership, does not join the room or update read state, and every page read is logged as `admin.group-audit-read` without copying message bodies into the audit log.
 
-`direct-message.admin-audit.enabled` is a separate, default-off DM-body access switch. When enabled, only accounts also listed in `private-chat-super-admins` can open DM bodies in the read-only audit view. The audit view cannot send, reply, hide messages, or change read state. Each page read is audit-logged without copying message bodies into the audit log.
+`direct-message.admin-audit.enabled` is a separate, default-off DM-body access switch. When enabled, only accounts also listed in `private-chat-super-admins` can open DM bodies in the read-only audit view. The audit view cannot send, reply, delete messages, or change read state. Each page read is audit-logged without copying message bodies into the audit log.
 
 `capture-game-whispers` mirrors non-cancelled `/w`, `/msg`, `/tell`, `/whisper`, `/m`, `/pm`, `/message`, and `/t` commands into the sender and recipient KWC DM thread. It does not resend or replace the Minecraft whisper. Bukkit does not expose a reliable final success result for every whisper plugin, so a valid command targeting a known player is used as the capture criterion.
 
@@ -349,7 +353,7 @@ A local game sender name suggests `/w <realName> ` when clicked. Linked web-user
 
 ## Server relay configuration
 
-KOKOTO WebChat 5.2.0 uses the Relay v2 trust/encryption model with **Relay Protocol 2.1**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`, and peer entries contain only `id`, `url`, and `enabled`. There is no `peers[].secret`.
+KOKOTO WebChat 5.3.0 uses the Relay v2 trust/encryption model with **Relay Protocol 2.2**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`. Peer entries keep `id`, `url`, and `enabled`, and may additionally define independent `send` / `receive` policy for `public-chat`, `event`, `dm`, and `profile`. Missing policy keys default to enabled. There is no `peers[].secret`.
 
 ```yaml
 server-relay:
@@ -367,6 +371,7 @@ server-relay:
     guest: true
     discord: false
     system: false
+    event: true
   delivery:
     web: true
     game: true
@@ -380,6 +385,16 @@ server-relay:
         - id: "server-2"
           url: "https://server2.example.com/api"
           enabled: true
+          send:
+            public-chat: true
+            event: true
+            dm: true
+            profile: true
+          receive:
+            public-chat: true
+            event: true
+            dm: true
+            profile: true
 ```
 
 For first setup, leave `shared-secret: ""` on one server, start/reload KWC, reopen that server's `config.yml`, and copy the generated secret to every other member of the **same group**. Do not generate independently on each server. Existing non-empty values are preserved, while a non-empty manual secret shorter than 32 characters remains invalid. Both servers must list each other in the same group with the exact same secret. The same peer ID cannot be registered in multiple local groups; duplicate registrations are disabled. Direct relay uses 5.0.0-style request-by-request authentication. `/relay/v2/handshake` is a stateless diagnostic identity/health probe for protocol version, group, sender/target server IDs, timestamp, nonce, outbound transport and the group-secret HMAC; it does not create or control routing state.
@@ -639,7 +654,7 @@ GIF/JPG/JPEG/WEBP emoji originals automatically get same-folder PNG sidecars for
 
 ## Group chat
 
-`group-chat.enabled` enables the web group-chat system. It supports public/private rooms, optional hashed room passwords, invitations, leave room, room hide/restore, room settings, unread tracking, per-user message hiding, member kick/ban/unban, and owner transfer. Group messages are stored in `group-chat.sqlite-file` (default `group-messages.db`). `group-chat.retention-days: 0` disables age-based cleanup; positive values physically delete older group messages.
+`group-chat.enabled` enables the web group-chat system. It supports public/private rooms, optional hashed room passwords, invitations, leave room, room hide/restore, room settings, unread tracking, room-local owner/admin/member roles, room pinned messages, real room-wide message deletion, member kick/ban/unban, and owner transfer. Group messages are stored in `group-chat.sqlite-file` (default `group-messages.db`). `group-chat.retention-days: 0` disables age-based cleanup; positive values physically delete older group messages.
 
 
 ## Private chat metadata super admins

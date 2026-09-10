@@ -1,6 +1,6 @@
 # DiscordSRV
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 25. DiscordSRV Integration
 

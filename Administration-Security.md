@@ -1,6 +1,6 @@
 # Administration Security
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 
 ![Administration and HTTP security boundary](assets/admin-security-boundary.svg)
@@ -13,9 +13,12 @@ The administration UI is only the presentation layer. HTTP boundary checks, clie
 
 Depending on role and configuration, the web administration UI provides:
 
-- Message hide/delete controls
+- Message deletion and public pin/delete action controls
 - Pin management
 - Guest and IP mutes
+- Per-user chat and upload restrictions
+- Forced removal of custom profile images
+- Per-moderator delegated moderation capabilities
 - Session review and revoke
 - Custom emoji folder/file management
 - Upload and storage usage information
@@ -33,7 +36,24 @@ moderation:
 
 These five `moderation.*` policy keys are **config.yml-only**. They are intentionally not exposed as editable settings in Web Admin; change them in `config.yml` and reload KWC. They govern whether the web moderation surface is available and what moderators may do.
 
-### 28.1 Private-Chat Metadata Super Administrators
+### 28.1 Per-user restrictions and moderator delegation
+
+ADMIN accounts can apply or release account-specific **Chat banned** and **Upload banned** restrictions and can forcibly delete a user's custom profile image. Chat bans are enforced on KWC public, DM, and group send paths; upload bans cover ordinary uploads and custom profile-image uploads. ADMIN accounts themselves cannot be targeted by these account restrictions, preventing accidental administrator lockout.
+
+Moderator authority is delegated **per moderator account** instead of being one all-or-nothing role. Web Admin exposes independent checkboxes for these moderation capabilities:
+
+- View online/offline user administration list
+- Delete public messages
+- Guest/IP mute and unmute
+- Manage public pinned messages
+- Apply/release USER chat and upload restrictions
+- Delete USER custom profile images
+
+The existing `allow-moderator-message-delete` and `allow-moderator-guest-mute` config values remain server-wide ceilings. A per-moderator checkbox cannot re-enable a capability disabled globally. Moderator delegation never grants ADMIN-only server settings, account-role changes, session administration, or the ability to restrict/delete profile images for MODERATOR/ADMIN targets.
+
+These server-wide restrictions are separate from **personal user blocking**. Every signed-in USER, MODERATOR, and ADMIN can block another account for their own view and can remove that block from Chat Settings; personal blocking does not delete or globally moderate the other user's content.
+
+### 28.2 Private-Chat Metadata Super Administrators
 
 ```yaml
 private-chat-super-admins:
@@ -43,9 +63,9 @@ private-chat-super-admins:
 
 The metadata view shows room/thread titles and participants, message counts, approximate storage usage, retention state, cleanup previews, locks/exclusions, and metadata-management actions.
 
-`direct-message.admin-audit.enabled` is a separate, default-off DM-body audit switch. Even when enabled, DM bodies are available only to exact accounts also listed in `private-chat-super-admins`. The DM audit view is read-only: it cannot send, reply, hide messages, or change read state, and each page read is recorded as `admin.dm-audit-read` without copying message bodies into the audit log. `group-chat.admin-audit.enabled` independently controls read-only group-body auditing.
+`direct-message.admin-audit.enabled` is a separate, default-off DM-body audit switch. Even when enabled, DM bodies are available only to exact accounts also listed in `private-chat-super-admins`. The DM audit view is read-only: it cannot send, reply, delete messages, or change read state, and each page read is recorded as `admin.dm-audit-read` without copying message bodies into the audit log. `group-chat.admin-audit.enabled` independently controls read-only group-body auditing.
 
-### 28.2 Audit Log
+### 28.3 Audit Log
 
 ```yaml
 audit:
@@ -166,6 +186,8 @@ The following areas are intentionally left unchanged for stability:
 Previous experiments in these areas caused pinned-state issues or repeated first-message behavior, so avoid mixing them with small security patches unless doing a larger refactor.
 
 ## Filter and live Settings panels
+
+Web Admin separates high-level administration (**Summary / Settings / Accounts & Sessions / Moderator permissions**) from day-to-day operations (**Blocks / restrictions / Filter / Emojis**). The **Blocks / restrictions** panel combines guest/IP mutes with signed-in account chat/upload restrictions instead of exposing a second standalone User restrictions tab.
 
 ADMIN accounts can use Web Admin **Filter** and **Settings**. Filter manages content-filter scopes, anti-evasion controls, rule CRUD, and no-send testing. Settings exposes live-safe guest/CAPTCHA, authentication/session, upload/content-filter values, 5.0.0 user-profile limits, server-wide typing-indicator policy plus the optional account-level display-control gate, and administrator Discord keyword-alert policy. Discord network/bot topology itself (credentials/normal relay wiring), server relay, HTTP, and map-adapter topology remain config-file only. Bukkit/NeoForge expose dedicated `kwc.admin.filter` and `kwc.admin.settings` permissions, while the main `kwc.admin` permission covers these operations for normal administrator use.
 

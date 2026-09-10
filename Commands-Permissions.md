@@ -1,6 +1,6 @@
 # Commands Permissions
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 27. Web Console Command Panel
 
@@ -48,7 +48,7 @@ User commands:
 /kchat dm read <player> [pageSize]
 /kchat dm next
 /kchat dm prev
-/kchat dm hide <messageId>
+/kchat dm delete <messageId>
 /kchat reply <messageId> <message>
 
 In-game DM/group message clicks reuse `/kchat reply` with opaque `dm-<internal-id>` / `group-<internal-id>` targets. Players do not need to know these IDs; KWC validates DM participation or current group membership before the private reply is sent.
@@ -77,7 +77,7 @@ Administrator commands:
 Root alias:
 
 ```text
-/kc
+/kchat
 ```
 
 Group alias:

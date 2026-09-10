@@ -1,4 +1,4 @@
-# KOKOTO WebChat 5.2.0
+# KOKOTO WebChat 5.3.0
 
 ## User
 - [Home](Home)
@@ -8,6 +8,7 @@
 - [Guest Chat](Guest-Chat)
 - [Direct Messages](Direct-Messages)
 - [Group Chat](Group-Chat)
+- [User Profiles](User-Profiles)
 - [Replies Pins](Replies-Pins)
 - [History Search](History-Search)
 - [Uploads Emojis Previews](Uploads-Emojis-Previews)
@@ -15,6 +16,7 @@
 - [Notifications Web Push](Notifications-Web-Push)
 - [Appearance UI](Appearance-UI)
 - [System Announcements](System-Announcements)
+- [Chat Events](Chat-Events)
 
 ## Installation & Operations
 - [Installation](Installation)
@@ -30,5 +32,5 @@
 - [Troubleshooting](Troubleshooting)
 
 ## Technical
-- [Architecture (5.2.0)](Architecture-5.2.0)
+- [Architecture (5.3.0)](Architecture-5.3.0)
 - [References](References)

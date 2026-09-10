@@ -1,4 +1,4 @@
-# Server Relay — Protocol 2.1
+# Server Relay — Protocol 2.2
 
 
 ![Relay Protocol v2 flow](assets/relay-v2-flow.svg)
@@ -26,11 +26,11 @@ sequenceDiagram
 
 </details>
 
-KOKOTO WebChat 5.2.0 uses **Relay Protocol 2.1**, a backward-compatible 2.x capability revision over the Relay v2 trust/encryption model introduced in 5.1.0. Protocol major `2` remains the wire-compatibility boundary. 2.1 advertises `public`, `dm`, `read`, `reaction`, `reaction-authority`, and `typing`; product version is diagnostic only. Public chat and cross-server 1:1 DM/read receipts share the group-scoped authenticated transport, public reactions, targeted cross-server DM reactions, and remote DM typing use 2.1 extensions, and group-chat rooms remain local.
+KOKOTO WebChat 5.3.0 uses **Relay Protocol 2.2**, the fixed relay revision for the entire 5.3.0 line. Protocol major `2` remains the wire-compatibility boundary. Revision 2.2 advertises `public`, `dm`, `read`, `delete`, `reaction`, `reaction-authority`, `typing`, `game`, and `profile`; product version is diagnostic only. The 5.3.0 `delete`, `game`, and `profile` operations are capability-gated within revision 2.2. Group-chat rooms remain local.
 
 ## Reaction request vs committed state
 
-Relay 2.1 advertises the `reaction-authority` capability in addition to `reaction`. A remote reaction is a targeted request to the message-origin server, not an optimistic fan-out mutation. The origin validates/persists it and then emits the committed state. If the owner cannot be reached, the requesting server keeps a bounded pending/outbox request rather than showing an unconfirmed count. See [Public Message Reactions](Reactions) for direct and multi-hop sequence diagrams.
+Relay 2.1 introduced the `reaction-authority` capability in addition to `reaction`; current 5.3.0 Relay 2.2 retains both. A remote reaction is a targeted request to the message-origin server, not an optimistic fan-out mutation. The origin validates/persists it and then emits the committed state. If the owner cannot be reached, the requesting server keeps a bounded pending/outbox request rather than showing an unconfirmed count. See [Public Message Reactions](Reactions) for direct and multi-hop sequence diagrams.
 
 ## Trust model
 
@@ -39,7 +39,7 @@ A relay **group is the security boundary**. Each group contains:
 - one group `id`;
 - one `shared-secret` used by every member relationship in that group;
 - a group-local `forwarding.enabled` switch;
-- a list of peers containing only `id`, `url`, and `enabled`.
+- a list of peers containing `id`, `url`, and `enabled`, with optional per-direction `send` / `receive` policy for `public-chat`, `event`, `dm`, and `profile`.
 
 There is no `peers[].secret` in protocol v2. This deliberately prevents a peer entry from being paired with a secret belonging to the wrong group.
 
@@ -77,6 +77,7 @@ server-relay:
     guest: true
     discord: false
     system: false
+    event: true
 
   delivery:
     web: true
@@ -93,6 +94,16 @@ server-relay:
         - id: "server-2"
           url: "https://server2.example.com/api"
           enabled: true
+          send:
+            public-chat: true
+            event: true
+            dm: true
+            profile: true
+          receive:
+            public-chat: true
+            event: true
+            dm: true
+            profile: true
 ```
 
 Configure the reverse relationship on `server-2` with the same group ID and group secret:
@@ -117,7 +128,7 @@ server-relay:
 
 Direct relay uses 5.0.0-style request-by-request authentication. Each `/relay/v2/message` request is independently authenticated/encrypted. The remote server must still list the sender in the same group with the same shared secret so the request can be authenticated and decrypted. `/relay/v2/handshake` is a stateless diagnostic identity/health probe only and never creates, retains, enables, or disables a direct route. The optional probe request binds:
 
-- protocol major `2` plus protocol revision `2.1`; product version is diagnostic only;
+- protocol major `2` plus protocol revision `2.2`; product version is diagnostic only;
 - `group-id`;
 - sender server ID;
 - target server ID;
@@ -134,11 +145,15 @@ Endpoints:
 /relay/v2/message
 ```
 
-Legacy v1 endpoints (`/relay/handshake`, `/relay/receive`, `/relay/dm/receive`, `/relay/dm/read`) return **HTTP 426** and advertise protocol major `2` / revision `2.1`.
+Legacy v1 endpoints (`/relay/handshake`, `/relay/receive`, `/relay/dm/receive`, `/relay/dm/read`) return **HTTP 426** and advertise protocol major `2` / revision `2.2`.
 
 ## Protocol revision and capabilities
 
-`X-KWC-Relay-Version: 2` is the major wire-compatibility family. `X-KWC-Relay-Protocol: 2.1` and `X-KWC-Relay-Capabilities` advertise the current revision and optional `reaction`/`typing` extensions. Product version is diagnostic only; common v2 public/DM/read traffic remains the compatibility baseline.
+`X-KWC-Relay-Version: 2` is the major wire-compatibility family. `X-KWC-Relay-Protocol: 2.2` and `X-KWC-Relay-Capabilities` advertise the current revision and optional extensions. Common v2 public/DM/read traffic remains the compatibility baseline. Reaction, reaction-authority, and typing were introduced as 2.1 extensions; KWC 5.3.0 keeps revision 2.2 and capability-negotiates `delete`, `game`, and `profile` within that same revision. Both participating peers must advertise a capability before that extension is used; unsupported extensions fail safely. Product version is diagnostic only.
+
+### Event relay routing (2.2)
+
+The `game` capability does not broadcast event actions to every peer. Event announcements retain the event ID and origin server ID. Opening or joining a relayed event sends a targeted `game-request` only toward that origin server, using an allowed forwarding route when necessary. If the origin event is unavailable, KWC must not substitute a local event; an unsupported/older peer fails safely or the UI displays only the announcement snapshot.
 
 ## Message encryption and authentication
 
@@ -231,3 +246,7 @@ If the optional identity/health probe fails, confirm the group ID, both server I
 - [RFC 5869 — HKDF](https://www.rfc-editor.org/info/rfc5869/)
 - [NIST SP 800-38D — GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [RFC 9110 — HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+
+### Remote profile lookup (2.2)
+
+The `profile` capability performs a targeted `profile-request` to the user’s origin server and returns only public profile/presence data. Sessions, restrictions, and administrator-only data are never included in the relay response.

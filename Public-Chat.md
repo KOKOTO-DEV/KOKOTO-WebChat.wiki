@@ -1,6 +1,6 @@
 # Public Chat
 
-> KOKOTO WebChat **5.2.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
 
 
 ![Public message lifecycle](assets/public-message-flow.svg)
@@ -40,6 +40,14 @@ chat:
 ```
 
 A public web message is pushed to other connected browser clients through SSE.
+
+### 8.3.1 Web `@` mention autocomplete
+
+In the Web composer, typing `@` opens the mention candidate list immediately. Continue typing, for example `@ko`, to filter by display name, real Minecraft name, or identity label. Use Up/Down to move, Tab or Enter to accept, Escape to close, or select a row with mouse/touch. IME composition is left to the browser and is not consumed by the picker.
+
+The accepted token prefers the stable real Minecraft name (`@username`) instead of the current display name. Public-chat candidates come from identities known to KWC; known relayed identities may appear with their server context. A user who selected **Offline** is not exposed in another user's autocomplete candidates. For a signed-out public viewer, KWC can only fall back to identities already visible in the loaded public history.
+
+The Minecraft normal-chat input does not receive this Web popup from KWC. Game-side `@` suggestions are intentionally left to the optional EmageEmojis client integration.
 
 ### 8.4 Message Length
 
