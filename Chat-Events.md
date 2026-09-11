@@ -18,7 +18,7 @@ Relay eligibility is additionally bounded by Relay configuration. `server-relay.
 
 Participants may join an event once. For **First come**, reaching the winner count is terminal: `completed` is the finished state and no second Close action is required. Finished/completed/closed events remain in the event list and can be reopened for inspection until an authorized operator explicitly deletes them. Deletion removes the persisted event record and marks matching old chat **Open event** controls unavailable. A later attempt to resolve that deleted event returns the normal `game_not_found` application result instead of an HTTP 404, so stale announcements cannot disturb unrelated authentication/session state.
 
-Participant and winner labels are presentation text only. KWC removes Minecraft legacy/hex formatting codes, Markdown marker residue, and control characters before saving or announcing them.
+Participant and winner rows follow the global **Display name / Real name** mode. KWC stores the presentation label separately from the real Minecraft/account username when the participant joins, so both identity forms remain available after restart and through Relay. Display labels are presentation text only, and KWC removes Minecraft legacy/hex formatting codes, Markdown marker residue, and control characters before saving or announcing them. Result announcements begin with `🏆`; each winner is announced as `Display name (Real name)` when the two names differ, otherwise only the available name is shown.
 
 ## Commands and permissions
 

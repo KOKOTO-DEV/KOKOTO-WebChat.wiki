@@ -35,7 +35,7 @@ flowchart LR
 
 5.3.0 is based on the 5.2.1 hotfix line. Back up the KWC data directory before upgrading. Current migration output uses `config-reference-5.3.0.yml`, `config-migration-5.3.0.yml`, and `config-version: "5.3.0_auto_migration"` until the operator selects exact `5.3.0`. Existing 5.2.x operator values are retained; `direct-message.confirm-hide` / `group-chat.confirm-hide` are renamed to `confirm-delete` with their boolean values preserved.
 
-KWC 5.3.0 keeps Relay Protocol 2.2 for the entire release line. Within that revision, capability negotiation provides targeted cross-server DM deletion (`delete`), targeted event requests (`game`), and targeted public profile/presence lookup (`profile`). Both participant peers need the relevant 5.3.0 capability for the optional operation. Group rooms remain server-local and add room-local owner/admin/member roles, room pins and room-wide message deletion. Presence now distinguishes Game/Web and supports account-level Offline privacy masking; legacy `invisible` preference data migrates to Offline.
+KWC 5.3.0 keeps Relay Protocol 2.2 for the entire release line. Within that revision, capability negotiation provides targeted cross-server DM deletion (`delete`), targeted event requests (`game`), and targeted public profile/presence lookup (`profile`). Both participant peers need the relevant 5.3.0 capability for the optional operation. Group rooms remain server-local and add room-local owner/admin/member roles, room pins and room-wide message deletion. Presence now distinguishes Game/Web and supports account-level Offline privacy masking.
 
 ## 5.2.0 upgrade notes
 

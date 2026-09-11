@@ -86,7 +86,7 @@ The DM search control searches the full retained thread, not only the currently 
 
 There is no DM message-level **hide for me** operation in 5.3.0. A user can delete only a message they sent; messages from the other participant have no delete control and the server rejects direct delete requests from non-owners. Deletion removes the message from both participants and scrubs surviving Reply snapshots that referenced it. For a cross-server DM, the target server must acknowledge the sender-authoritative Relay Protocol 2.2 `delete` request before the origin copy is removed. Both participating peers need the 5.3.0 delete extension; mixed-version peers fail safely and keep the origin message visible.
 
-On desktop the DM view is an independent movable and resizable window. It may stay open beside public and group chat, and clicking the surrounding chat does not close it; use the title-bar Close button. Narrow mobile layouts continue to use the full available window. Reply and reaction controls use the common hover presentation, while the permission-aware delete action is the circular button at the far right.
+In **Standalone desktop mode** on a sufficiently large viewport, the DM list can remain open while multiple DM conversations use independent movable/resizable child windows beside public chat or group conversations. Embedded map-adapter presentation keeps the single-pane private-chat flow. Narrow layouts continue to use the full available window. Reply and reaction controls use the common hover presentation, while the permission-aware delete action is the circular button at the far right.
 
 ### 15.5 Presence
 
