@@ -1,6 +1,6 @@
 # Administration Security
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 
 ![Administration and HTTP security boundary](assets/admin-security-boundary.svg)

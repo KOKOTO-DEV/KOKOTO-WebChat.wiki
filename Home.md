@@ -1,6 +1,6 @@
 # KOKOTO WebChat Wiki
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · server-side multi-platform web chat
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · server-side multi-platform web chat
 
 KOKOTO WebChat runs on Bukkit/Paper/Spigot, Fabric, NeoForge and exact-target Forge builds. It can publish a standalone web client and can also integrate with supported map frontends. Core chat features do not require a client mod.
 
@@ -8,17 +8,16 @@ KOKOTO WebChat runs on Bukkit/Paper/Spigot, Fabric, NeoForge and exact-target Fo
 
 The Wiki is divided into **User**, **Installation & Operations**, and **Technical** sections. Start with the User pages for normal chat usage; administrators should use Installation/Operations for deployment, HTTPS, configuration, relay, permissions, backup and troubleshooting; implementation details are documented under the Architecture and technical reference pages.
 
-## 5.3.0 highlights
+## 5.3.1 highlights
 
-- Chat Events support multiple simultaneous First come and Lottery events, Web and `/kchat game` management, local-or-Relay announcements, persisted results, and safe deletion/tombstone handling.
-- DM and group conversations can search the full stored history with the public-search interaction pattern.
-- DM message-level hide-for-me is removed: users may delete only messages they sent. Relay Protocol **2.2** adds a targeted `delete` capability for sender-owned cross-server DM deletion while keeping protocol major 2 compatibility.
-- Group rooms use room-local `owner/admin/member` roles, support room pins visible to all members, and use real room-wide message deletion.
-- Compact user lists show one representative presence state with **Game > Web > Offline** priority; profile details show Game and Web separately. Users can choose Online/Busy/Offline, and Offline masks the underlying states from other users server-side. Profile cards support a short introduction plus optional custom image or Minecraft Head.
-- Public/DM/group use the same transparent edge-resize behavior without resize-lock controls. The 5.2.1 BlueMap refresh recovery, `@Mention` label fix and themed 12px emoji horizontal scrollbar are retained.
-- Maintainable frontend source is split under `frontend/inner/`; generated `inner.js` and all eight wrappers are synchronized by `tools/build-inner-bundle.js`.
+- Chat Events now include **First come, Lottery, Poll, and role-based Recruitment**, with persisted automatic-end policies. First come always completes at winner capacity; Lottery can auto-draw at participant capacity; Poll can end at a unique-response threshold; Recruitment can end when all role slots fill; every type may also use an absolute end date/time.
+- Minecraft `/kchat game` command completion is shared across Bukkit, Fabric, NeoForge, and Forge for Event actions, event IDs, Poll option numbers, Recruitment roles, automatic-end controls, and other supported command surfaces.
+- Event announcement scope is shown only when an enabled Relay peer is configured for Event traffic. Multi-server topologies default to Relay and may select local-only; servers without an Event Relay topology are local-only and do not expose the redundant scope control.
+- The mobile embedded-map Administrator control no longer loses taps to window dragging, and desktop Standalone DM/Group header buttons raise an existing covered private-chat list window.
+- Font Awesome Free is bundled locally for common Web UI controls with third-party attribution, and public/private/audit icon geometry is synchronized across presentation modes.
+- Product/runtime version is **5.3.1**. Configuration schema remains **5.3.0**, Relay Protocol remains **2.2**, and the deployable Minecraft target matrix remains **45 artifacts**.
 
-See **[Chat Events](Chat-Events)** for event lifecycle and Relay routing, and **[User Profiles](User-Profiles)** for profile-card, avatar, presence privacy, and DM-button behavior.
+See **[Chat Events](Chat-Events)** for Event lifecycle/Relay routing and **[Commands Permissions](Commands-Permissions)** for command completion and permissions.
 
 ## Safe configuration reload
 

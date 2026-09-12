@@ -16,7 +16,7 @@ Reaction additions use the same author-only principle as reply-style attention: 
 > [!NOTE]
 > Account notification preferences are server-side, while a browser push subscription endpoint remains device-specific.
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 23. Browser Notifications and Web Push
 

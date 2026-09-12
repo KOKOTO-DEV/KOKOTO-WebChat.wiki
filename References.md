@@ -1,6 +1,6 @@
-# KOKOTO WebChat 5.3.0 — References and Standards
+# KOKOTO WebChat 5.3.1 — References and Standards
 
-This page lists the primary external specifications and official product documentation used by the KOKOTO WebChat 5.3.0 technical and operations documentation. KWC-specific behavior is defined by the source code and release documentation in this repository; the links below are references for the underlying protocols, APIs, storage modes, and third-party integrations.
+This page lists the primary external specifications and official product documentation used by the KOKOTO WebChat 5.3.1 technical and operations documentation. KWC-specific behavior is defined by the source code and release documentation in this repository; the links below are references for the underlying protocols, APIs, storage modes, and third-party integrations.
 
 ## Cryptography and authentication
 
@@ -67,6 +67,15 @@ This page lists the primary external specifications and official product documen
 
 KWC cannot query Android MediaStore from ordinary web JavaScript; the compatibility guard can only act on the `File.name` supplied by the browser.
 
+
+## UI icon assets
+
+- **Font Awesome Free 6.7.2** — selected SVG icon artwork used by the shared KWC Web UI.
+  https://fontawesome.com/
+- **Font Awesome GitHub repository**
+  https://github.com/FortAwesome/Font-Awesome
+- Icon artwork is licensed under **CC BY 4.0**; see `THIRD_PARTY_NOTICES.md` and the bundled upstream license text.
+
 ## Documentation rendering
 
 - **GitHub Docs — Creating diagrams with Mermaid**  
@@ -82,5 +91,5 @@ KWC cannot query Android MediaStore from ordinary web JavaScript; the compatibil
 
 - Prefer primary specifications and official vendor/project documentation.
 - A reference link does **not** imply that KWC implements every feature in that specification or product.
-- KWC behavior, defaults, compatibility rules, and security boundaries must be verified against the 5.3.0 source code and current KWC documentation.
-- Historical KWC documents remain historical; do not use an older document as the definition of current 5.3.0 behavior.
+- KWC behavior, defaults, compatibility rules, and security boundaries must be verified against the 5.3.1 source code and current KWC documentation.
+- Historical KWC documents remain historical; do not use an older document as the definition of current 5.3.1 behavior.

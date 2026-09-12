@@ -6,7 +6,7 @@ For the deployment-mode diagram and mode comparison, see [[Deployment-Modes]].
 > [!NOTE]
 > The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 6. HTTP, HTTPS, and Public URLs
 

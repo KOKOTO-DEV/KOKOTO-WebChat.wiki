@@ -1,6 +1,6 @@
 # Commands Permissions
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 27. Web Console Command Panel
 
@@ -104,3 +104,19 @@ User permissions are allowed by default. `kwc.admin` and `kwc.update.notify` def
 
 Administrative operational commands include `/kchat filter status|list|enable|disable|scope|add|remove|test` and `/kchat settings show|set`. Detailed multi-word replacement pools and per-word mappings are easier to edit in Web Admin **Filter**. Dedicated permissions are `kwc.admin.filter` and `kwc.admin.settings`; Bukkit `kwc.admin` includes both as children and NeoForge operator fallback follows the same administrative intent.
 
+
+
+### Chat Event command completion (5.3.1)
+
+`/kchat game` uses one loader-neutral completion service across Bukkit/Paper/Spigot, Fabric, NeoForge, and Forge. It completes Event actions, matching event IDs, Poll option numbers after `vote`, Recruitment role names after `apply`, and valid automatic-end conditions. `scope` plus `relay|local` is offered only when the configured Relay topology contains an enabled peer whose send policy allows `event` traffic. A standalone/local-only server therefore does not advertise a meaningless Relay scope.
+
+Event lifecycle administration also supports:
+
+```text
+/kchat game autoend <eventId> capacity <on|off>
+/kchat game autoend <eventId> responses <count|off>
+/kchat game autoend <eventId> time <off|ISO-8601>
+/kchat game scope <eventId> <relay|local>   # only with Event Relay topology
+```
+
+First-come capacity completion is intrinsic and cannot be disabled. `responses` applies to Poll, while optional capacity completion applies to Lottery and Recruitment. Multiple enabled conditions remain first-condition-wins.

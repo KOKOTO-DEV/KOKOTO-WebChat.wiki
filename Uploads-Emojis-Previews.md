@@ -8,7 +8,7 @@
 > [!CAUTION]
 > Upload checks are cumulative: authentication/policy, rate/size limits, media policy, and storage/public-URL rules must all succeed.
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 19. File and Clipboard Uploads
 

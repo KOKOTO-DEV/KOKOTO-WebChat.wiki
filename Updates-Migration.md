@@ -47,7 +47,7 @@ A normal 5.1.0 → 5.2.0 migration preserves existing Relay v2 group/secret/peer
 
 Starting with 5.2.0, the updater queries only canonical Modrinth `kokoto-webchat`; legacy BMWC project addresses are no longer active update sources. Historical 5.0.0 instructions below remain the bridge-release context.
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 4. Configuration Upgrade and Migration Fragment
 

@@ -1,6 +1,6 @@
 # Public Message Reactions
 
-> KOKOTO WebChat **5.3.0** · Relay Protocol **2.1** reaction-authority extension
+> KOKOTO WebChat **5.3.1** · Relay Protocol **2.1** reaction-authority extension
 
 
 ## Visual overview

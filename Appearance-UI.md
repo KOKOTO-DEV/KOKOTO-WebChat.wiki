@@ -1,6 +1,6 @@
 # Appearance UI
 
-> KOKOTO WebChat **5.3.0** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 7. Web UI Basics
 
@@ -133,3 +133,11 @@ ui:
 ```
 
 This refreshes missed messages after returning to a mobile or backgrounded page. Public-chat virtualization is content-type agnostic: images, video, audio, link previews, YouTube, and other iframes all use the same message-range and height-tracking rules.
+
+## 31. Shared Web UI Icons
+
+KWC 5.3.1 uses selected **Font Awesome Free 6.7.2** SVG artwork for primary Web UI controls. The icon registry is bundled into the shared generated `inner.js`, so desktop/mobile map add-ons, Standalone, and PiP render the same icon shapes without a CDN or platform emoji font dependency.
+
+Presentation wrappers do not carry separate icon settings or icon catalogs. Theme color is inherited through `currentColor`, while sizing/alignment is normalized by the shared `chat.css`.
+
+Attribution and license information is retained in `THIRD_PARTY_NOTICES.md`, `frontend/vendor/fontawesome-free-6.7.2/`, and JAR `META-INF`.

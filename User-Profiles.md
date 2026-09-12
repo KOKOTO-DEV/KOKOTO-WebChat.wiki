@@ -1,6 +1,6 @@
 # User Profiles
 
-KOKOTO WebChat 5.3.0 user profiles are opened by clicking a user name in public chat, DM, group chat, or member/user lists. Your own profile is opened from the account/user menu; presence and blocked-user controls are no longer duplicated inside Chat Settings.
+KOKOTO WebChat 5.3.1 user profiles are opened by clicking a user name in public chat, DM, group chat, or member/user lists. Your own profile is opened from the account/user menu; presence and blocked-user controls are no longer duplicated inside Chat Settings.
 
 ## Profile card
 
@@ -14,7 +14,7 @@ The About/status text is visible when other users open the profile. Only the pro
 
 Custom images accept PNG, JPEG, or WebP up to 2 MiB. Image metadata is stripped before the file is stored. Profile images use dedicated account storage and are not removed by ordinary chat-upload retention cleanup.
 
-By default KWC displays the account's Minecraft head. The current 5.3.0 implementation uses `mc-heads.net` when a usable Minecraft UUID is available and sends no referrer header. If no usable head information exists or the external image cannot be loaded, KWC falls back to its bundled local default Minecraft-style head instead of leaving a broken/blank image. A custom uploaded image overrides the Minecraft head until the user switches back or the custom image is deleted.
+By default KWC displays the account's Minecraft head. The current 5.3.1 implementation uses `mc-heads.net` when a usable Minecraft UUID is available and sends no referrer header. If no usable head information exists or the external image cannot be loaded, KWC falls back to its bundled local default Minecraft-style head instead of leaving a broken/blank image. A custom uploaded image overrides the Minecraft head until the user switches back or the custom image is deleted.
 
 An administrator, or a moderator explicitly delegated the **Profile image delete** capability, can remove a user's custom profile image. Removing it returns that profile to the Minecraft-head/default-head fallback. This does not grant permission to edit the user's About text or presence setting.
 

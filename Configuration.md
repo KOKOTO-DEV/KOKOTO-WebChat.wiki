@@ -353,7 +353,7 @@ A local game sender name suggests `/w <realName> ` when clicked. Linked web-user
 
 ## Server relay configuration
 
-KOKOTO WebChat 5.3.0 uses the Relay v2 trust/encryption model with **Relay Protocol 2.2**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`. Peer entries keep `id`, `url`, and `enabled`, and may additionally define independent `send` / `receive` policy for `public-chat`, `event`, `dm`, and `profile`. Missing policy keys default to enabled. There is no `peers[].secret`.
+KOKOTO WebChat 5.3.1 uses the Relay v2 trust/encryption model with **Relay Protocol 2.2**. A relay group is the trust boundary: every peer in that group uses the same group `shared-secret`. Peer entries keep `id`, `url`, and `enabled`, and may additionally define independent `send` / `receive` policy for `public-chat`, `event`, `dm`, and `profile`. Missing policy keys default to enabled. There is no `peers[].secret`.
 
 ```yaml
 server-relay:
