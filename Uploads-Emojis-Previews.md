@@ -8,7 +8,7 @@
 > [!CAUTION]
 > Upload checks are cumulative: authentication/policy, rate/size limits, media policy, and storage/public-URL rules must all succeed.
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 19. File and Clipboard Uploads
 
@@ -129,9 +129,9 @@ Tokens:
 
 `token-format: short` inserts `:pack/name:`. `legacy` inserts `:emoji:pack/name:`. Both formats are accepted for parsing.
 
-Administrators can create folders, select **multiple PNG/JPG/JPEG/GIF/WEBP files in one picker operation**, upload them immediately through the same validated per-file upload path used by normal chat uploads, rename items, and delete items from the web emoji manager. Multi-file uploads run sequentially and keep the existing per-file validation, storage accounting, unique-name allocation, audit logging, and PNG-sidecar generation. Renaming a file or pack can break rendering of historical messages that contain the old token.
+Administrators can create folders, select **multiple PNG/JPG/JPEG/GIF/WEBP files in one picker operation**, upload them immediately through the same validated per-file upload path used by normal chat uploads, rename items, and delete items from the web emoji manager. Multi-file network transfers remain sequential and keep the existing per-file validation, storage accounting, unique-name allocation, audit logging, and PNG-sidecar generation. On Android, all selected picker files are first read into memory-backed snapshots before the sequential network phase begins, preventing later picker/content-URI handles from disappearing while earlier files upload. The result reports the original selected count and individual read/upload failures instead of silently omitting files. Renaming a file or pack can break rendering of historical messages that contain the old token.
 
-On Android, administrator emoji upload deliberately uses the generic system file/DocumentsUI chooser rather than the image-only Photo Picker path. This avoids affected Chrome/Android combinations where a direct Photo Picker selection can reach KWC but later fail during multipart upload. KWC removes the image-only `accept` filter only for this Android administrator picker; desktop selection remains image-filtered. The synthetic numeric filename guard (for example `1000019131.jpg`) remains as a fallback in case a browser still returns picker-style metadata. A web page cannot query Android MediaStore directly to recover a filename that the browser did not expose. See [References](References) for the Android and Chromium behavior used by this compatibility guard.
+On Android/iOS, 5.3.2 treats picker-returned files as potentially transient provider-backed handles. KWC immediately snapshots every selected ordinary public/DM/Group attachment and administrator emoji file with `arrayBuffer()` before any sequential upload begins. Desktop upload keeps the normal browser `File` path. The synthetic numeric filename guard remains available for browsers that do not expose a useful original filename.
 
 ### 21.1 In-Game Emoji Handling
 
@@ -193,7 +193,7 @@ Reconnect if the resource pack must be refreshed. See `docs/en/IMAGEEMOJIS_BERO_
 
 ## Administrator Multi-file Emoji Upload
 
-In 4.7.0 the emoji manager deliberately follows the same file-picker handoff as normal chat upload: the visible upload control opens a hidden `<input type="file" multiple>`, and the selected files are copied/cleared from the native input and uploaded immediately. There is no second upload-confirmation button. Files are sent sequentially through the existing single-file endpoint, preserving extension/size checks, total quota, unique-name handling, audit logging, and PNG-sidecar generation for GIF/JPG/JPEG/WEBP originals.
+The emoji manager uses a hidden `<input type="file" multiple>` and begins the batch immediately after selection; there is no second upload-confirmation button. Desktop files are sent sequentially through the existing single-file endpoint. Mobile selections are snapshotted into stable `File` objects first and then sent sequentially for normal chat, DM, Group, and administrator emoji uploads. Extension/size checks, total quota, unique-name handling, audit logging, and PNG-sidecar generation for GIF/JPG/JPEG/WEBP originals remain unchanged.
 
 ## Original upload filenames
 

@@ -1,6 +1,6 @@
 # ImageEmojis Client Picker
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 The ImageEmojis Picker is an **optional client-side companion mod** for ImageEmojis-Bero. KOKOTO WebChat itself does not require the client mod. Players without it can still receive/render server emoji through ImageEmojis-Bero and can use `/emojis list`; the picker only improves selection and insertion UX.
 

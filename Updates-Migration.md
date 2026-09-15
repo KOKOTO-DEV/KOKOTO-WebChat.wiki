@@ -31,6 +31,12 @@ flowchart LR
 </details>
 
 
+## 5.3.2 upgrade notes
+
+5.3.2 upgrades directly from the 5.3.1 release line without a config-schema or Relay-protocol bump. Keep `config-version: "5.3.0"`, existing databases, Relay 2.2 trust/policy state, and other operator values; replace only the runtime JAR/mods with the matching 5.3.2 artifacts.
+
+After upgrade, verify Poll single/multi-select persistence, Recruitment application/confirmation policy, Android/iOS public/DM/Group/admin-emoji multi-file picker snapshots, minimized drag/non-persistence/normal-position restore and scroll-anchor stability, mobile software-keyboard geometry restore, personal-block typing/history behavior, account emoji-Favorites refresh stability, and intentional removal of the DM/Group cleanup-preview counter workflow. Mobile PiP remains unsupported; required presentation coverage is desktop map add-on + PiP, desktop Standalone + PiP, mobile map add-on, and mobile Standalone.
+
 ## 5.3.0 upgrade notes
 
 5.3.0 is based on the 5.2.1 hotfix line. Back up the KWC data directory before upgrading. Current migration output uses `config-reference-5.3.0.yml`, `config-migration-5.3.0.yml`, and `config-version: "5.3.0_auto_migration"` until the operator selects exact `5.3.0`. Existing 5.2.x operator values are retained; `direct-message.confirm-hide` / `group-chat.confirm-hide` are renamed to `confirm-delete` with their boolean values preserved.
@@ -47,7 +53,7 @@ A normal 5.1.0 → 5.2.0 migration preserves existing Relay v2 group/secret/peer
 
 Starting with 5.2.0, the updater queries only canonical Modrinth `kokoto-webchat`; legacy BMWC project addresses are no longer active update sources. Historical 5.0.0 instructions below remain the bridge-release context.
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 4. Configuration Upgrade and Migration Fragment
 

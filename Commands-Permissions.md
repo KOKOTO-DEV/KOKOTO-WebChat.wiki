@@ -1,6 +1,6 @@
 # Commands Permissions
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 27. Web Console Command Panel
 
@@ -106,9 +106,11 @@ Administrative operational commands include `/kchat filter status|list|enable|di
 
 
 
-### Chat Event command completion (5.3.1)
+### Chat Event command completion (5.3.2)
 
-`/kchat game` uses one loader-neutral completion service across Bukkit/Paper/Spigot, Fabric, NeoForge, and Forge. It completes Event actions, matching event IDs, Poll option numbers after `vote`, Recruitment role names after `apply`, and valid automatic-end conditions. `scope` plus `relay|local` is offered only when the configured Relay topology contains an enabled peer whose send policy allows `event` traffic. A standalone/local-only server therefore does not advertise a meaningless Relay scope.
+`/kchat game` uses one loader-neutral completion service across Bukkit/Paper/Spigot, Fabric, NeoForge, and Forge. It completes Event actions, matching event IDs, Poll option numbers after `vote`, Recruitment role names after `apply`, and valid automatic-end conditions. Recruitment creation accepts an application policy (`single-app|multi-app`) and, when multi-application is enabled, a confirmation policy (`single|multi`); `withdraw [eventId] [role]` can cancel one role without removing the user's other applications. `scope` plus `relay|local` is offered only when the configured Relay topology contains an enabled peer whose send policy allows `event` traffic. A standalone/local-only server therefore does not advertise a meaningless Relay scope.
+
+Poll voting accepts one option or a comma-separated multi-select set when the Poll permits it: `/kchat game vote <eventId> <option[,option...]>`. The same option is de-duplicated per voter.
 
 Event lifecycle administration also supports:
 

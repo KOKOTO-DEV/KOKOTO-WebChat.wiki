@@ -1,6 +1,6 @@
 # Administration Security
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 
 ![Administration and HTTP security boundary](assets/admin-security-boundary.svg)
@@ -61,7 +61,7 @@ private-chat-super-admins:
   - "00000000-0000-0000-0000-000000000000"
 ```
 
-The metadata view shows room/thread titles and participants, message counts, approximate storage usage, retention state, cleanup previews, locks/exclusions, and metadata-management actions.
+The metadata view shows room/thread titles and participants, message counts, approximate storage usage, retention state, locks/exclusions, and the remaining metadata-management actions. The old cleanup-preview counter workflow is removed in 5.3.2.
 
 `direct-message.admin-audit.enabled` is a separate, default-off DM-body audit switch. Even when enabled, DM bodies are available only to exact accounts also listed in `private-chat-super-admins`. The DM audit view is read-only: it cannot send, reply, delete messages, or change read state, and each page read is recorded as `admin.dm-audit-read` without copying message bodies into the audit log. `group-chat.admin-audit.enabled` independently controls read-only group-body auditing.
 

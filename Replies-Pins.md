@@ -8,7 +8,7 @@
 > [!IMPORTANT]
 > Reply sender/preview metadata is derived from stored server data. A client-supplied display snapshot is never the authorization source.
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 14. Public Message Replies
 

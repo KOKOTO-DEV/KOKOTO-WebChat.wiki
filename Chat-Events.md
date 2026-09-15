@@ -1,10 +1,10 @@
 # Chat Events
 
-> KOKOTO WebChat **5.3.1** · first-come, lottery, poll, and role-recruitment events
+> KOKOTO WebChat **5.3.2** · first-come, lottery, poll, and role-recruitment events
 
 The Web creation form is type-specific: **Poll options** appear only for Poll, **Recruitment roles** only for Recruitment, and First come/Lottery never reuse the Recruitment-role field.
 
-KWC can keep multiple events at the same time. An authorized ADMIN or delegated MODERATOR creates each event with its own ID, title, type, participant/winner settings, notification scope, status, participant list, and result. The Web UI localizes **First come**, **Lottery**, **Poll**, and **Recruitment** instead of exposing the internal event codes. Events are available from the Web event window and `/kchat game` in Minecraft. KWC 5.3.1 keeps Relay Protocol revision 2.2 and carries the new event responses through the existing `game` capability.
+KWC can keep multiple events at the same time. An authorized ADMIN or delegated MODERATOR creates each event with its own ID, title, type, participant/winner settings, notification scope, status, participant list, and result. The Web UI localizes **First come**, **Lottery**, **Poll**, and **Recruitment** instead of exposing the internal event codes. Events are available from the Web event window and `/kchat game` in Minecraft. KWC 5.3.2 keeps Relay Protocol revision 2.2 and carries the new event responses through the existing `game` capability.
 
 ## Event types
 
@@ -12,9 +12,13 @@ KWC can keep multiple events at the same time. An authorized ADMIN or delegated 
 
 **Lottery** keeps separate **participant limit** and **winner count** values. The Web form defaults participant capacity to **2**, and the server requires at least 2 participants; KWC does not impose the former fixed 500-participant product cap. Registration becomes `ready` when the participant limit is reached. Drawing/finalizing shuffles the current participants and selects up to the configured winner count. An operator may finish a lottery early; in that case only currently registered participants can be selected.
 
-**Poll** accepts two or more ordered options. Each account has one vote and may change that choice while the event remains open. The event detail shows live option totals and marks the current viewer's selection. Finishing a poll freezes further voting and preserves the final count. Polls do not use participant-capacity or winner-count fields.
+**Poll** accepts two or more ordered options. Each account owns one response set: single-select Polls keep one selected option, while multi-select Polls may keep several different options up to the configured per-voter maximum (`0` means unlimited). Re-submitting the same option does not count it twice, and the response may be changed while the event remains open. The event detail shows live option totals and marks the current viewer's selection set. Finishing a poll freezes further voting and preserves the final count. Polls do not use participant-capacity or winner-count fields.
 
-**Recruitment** defines one or more `role:capacity` entries. An applicant selects one role. If that role still has capacity, the applicant is **accepted**; otherwise the applicant enters that role's **waiting** queue. Queue order follows application order. When an accepted applicant withdraws or changes roles, the oldest waiting applicant for the vacated role is promoted automatically. Applicants may change roles or withdraw while recruitment is open. Finishing recruitment freezes the accepted and waiting lists.
+**Recruitment** defines one or more roles. A bare `role` entry has capacity 1; use `role:capacity` only when a larger capacity is needed. Multiple-role application is **off by default**, so applying to another role changes the user's one active application. If multiple applications are enabled, the same user may apply to several different roles but can never submit the same role twice. Multi-application Recruitment then chooses **single confirmation** (only one accepted/confirmed role per user at a time) or **multiple confirmation** (several accepted roles for the same user). Any application that cannot be confirmed enters that role's **waiting** queue in application order. Role-specific withdrawal removes only that application, and KWC rebalances affected queues by promoting the oldest eligible waiter while preserving other applications. Finishing recruitment freezes the accepted and waiting lists.
+
+### Poll selection mode (5.3.2)
+
+Poll creation supports **single-select** and **multi-select** voting. Multi-select can optionally limit the number of choices per voter; `0` means unlimited. Choices are stored as a de-duplicated set per voter, so repeatedly submitting the same option does not increase its count. Response-count automatic end still counts unique voters. Web uses a draft selection plus explicit submit for multi-select Polls, while `/kchat game vote` accepts comma-separated option numbers. Existing 5.3.1 single-choice Poll data is loaded as a one-item selection set.
 
 ## Automatic end
 
@@ -34,12 +38,12 @@ Participant, voter, applicant, and winner rows follow the global **Display name 
 
 ## Commands and permissions
 
-Use `/kchat game list`, `status [eventId]`, `participants [eventId]`, `join [eventId]`, `vote`, `apply`, `withdraw`, `autoend`, `finish [eventId]`, `draw [eventId]`, `close [eventId]`, or `delete <eventId>`. When Event Relay topology exists, `/kchat game scope` is also available. Tab completion is shared across Bukkit/Fabric/NeoForge/Forge and suggests event actions, matching event IDs, Poll option numbers, Recruitment roles, automatic-end conditions, and Relay/local scope where applicable.
+Use `/kchat game list`, `status [eventId]`, `participants [eventId]`, `join [eventId]`, `vote`, `apply`, `withdraw [eventId] [role]`, `autoend`, `finish [eventId]`, `draw [eventId]`, `close [eventId]`, or `delete <eventId>`. When Event Relay topology exists, `/kchat game scope` is also available. Tab completion is shared across Bukkit/Fabric/NeoForge/Forge and suggests event actions, matching event IDs, Poll option numbers, Recruitment roles, automatic-end conditions, and Relay/local scope where applicable.
 
 Player response syntax:
 
 ```text
-/kchat game vote <eventId> <optionNumber>
+/kchat game vote <eventId> <optionNumber[,optionNumber...]>
 /kchat game apply <eventId> <role>
 /kchat game withdraw [eventId]
 ```
@@ -49,8 +53,8 @@ Creation syntax follows the event type:
 ```text
 /kchat game create firstcome [relay|local] <winners> <title>
 /kchat game create lottery [relay|local] <participants> <winners> <title>
-/kchat game create poll [relay|local] <title> | <option1> | <option2> [| ...]
-/kchat game create recruitment [relay|local] <title> | <role>:<count> [| ...]
+/kchat game create poll [relay|local] [single|multi[:max]] <title> | <option1> | <option2> [| ...]
+/kchat game create recruitment [relay|local] [single-app|multi-app] [single|multi] <title> | <role>[:count] [| ...]
 
 /kchat game autoend <eventId> capacity <on|off>
 /kchat game autoend <eventId> responses <count|off>

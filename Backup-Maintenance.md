@@ -1,6 +1,6 @@
 # Backup Maintenance
 
-> KOKOTO WebChat **5.3.1** · Minecraft **1.18–26.2** · Java **17** baseline
+> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
 
 ## 33. Data Files and Backup
 

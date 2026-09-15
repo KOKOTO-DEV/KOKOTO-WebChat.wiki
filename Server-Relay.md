@@ -30,7 +30,7 @@ KOKOTO WebChat 5.3.0 uses **Relay Protocol 2.2**, the fixed relay revision for t
 
 ## Reaction request vs committed state
 
-Relay 2.1 introduced the `reaction-authority` capability in addition to `reaction`; current 5.3.1 Relay 2.2 retains both. A remote reaction is a targeted request to the message-origin server, not an optimistic fan-out mutation. The origin validates/persists it and then emits the committed state. If the owner cannot be reached, the requesting server keeps a bounded pending/outbox request rather than showing an unconfirmed count. See [Public Message Reactions](Reactions) for direct and multi-hop sequence diagrams.
+Relay 2.1 introduced the `reaction-authority` capability in addition to `reaction`; current 5.3.2 Relay 2.2 retains both. A remote reaction is a targeted request to the message-origin server, not an optimistic fan-out mutation. The origin validates/persists it and then emits the committed state. If the owner cannot be reached, the requesting server keeps a bounded pending/outbox request rather than showing an unconfirmed count. See [Public Message Reactions](Reactions) for direct and multi-hop sequence diagrams.
 
 ## Trust model
 
