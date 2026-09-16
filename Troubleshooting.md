@@ -1,8 +1,14 @@
 # Troubleshooting
 
-> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
+## How to use
 
-## 35. Troubleshooting Quick Reference
+- Identify the presentation first: Standalone/map adapter, desktop/mobile, PiP or not.
+- Reproduce with the same account and note whether public, DM and group differ.
+- Collect exact steps, screenshot/video and relevant logs.
+
+### More detail
+
+### Troubleshooting Quick Reference
 
 ### Page Does Not Open
 
@@ -61,13 +67,13 @@
 
 - Confirm both servers list each other in the same relay group
 - Confirm the peer ID exactly matches the remote `server-id`
-- Direct relay authenticates each request independently. Confirm reciprocal same-group peer entries and the same shared secret; for forwarding, confirm the incoming peer and selected next-hop peer both use HTTPS
+- Direct relay authenticates each request independently; confirm reciprocal same-group peer configuration and the same shared secret. For forwarding, the incoming configured peer and selected next-hop peer must both use HTTPS
 - Reload both sides after changing relay configuration
 
 ### Relay Returns 401
 
 - Compare the group IDs and group shared secrets on both servers
-- Confirm both sides use the exact same group secret. For first setup, generate it by leaving the value empty on one server and copy the generated value; do not generate independently on both servers. A manually supplied non-empty secret must be at least 32 characters
+- Confirm both sides use the exact same group secret. For first setup, generate it from an empty value on one server and copy it to the others; non-empty manual secrets must be at least 32 characters
 - Confirm the proxy does not modify signed relay headers/body
 - Check server clock synchronization and replay/nonce diagnostics
 
@@ -85,96 +91,26 @@
 - On iOS, use an installed Home Screen web app
 - Check VAPID subject and key files
 
-## Installation troubleshooting reference
+## Settings / operation
 
-## Requirements
+The most relevant top-level configuration areas are:
 
-- Bukkit/Spigot/Paper-compatible server or compatible fork
-- Java 17 or newer for build/runtime
-- BlueMap plugin and a working BlueMap webroot
-- The chat API port must be reachable by the browser. Default: `8899/tcp`
-- DiscordSRV is optional and only needed when enabling the Discord bridge
+- `http`
+- `security`
+- `notifications`
+- `server-relay`
+- `upload`
 
-## Build
+Use Web Admin Settings for live-editable values; use `config.yml` for startup/deployment values. UI visibility never replaces server-side permission checks.
 
-```bash
-mvn clean package
-```
+## How it works
 
+- Shared failures across presentations usually point to Core/shared frontend; one-host failures more often point to adapter/presentation geometry.
+- Server authorization remains authoritative regardless of UI symptoms.
 
-> `validate-release-windows.bat` and its required PowerShell helpers are included in the source archive. Development regression harnesses are also included under `validation/`; no separate validation-tools archive is required.
+Troubleshooting follows the boundary where failure occurs: browser/presentation, HTTP/SSE, authentication/permissions, storage, Relay, or optional integration. Logs and status endpoints should be checked before changing data files manually.
 
-On Windows, `validate-release-windows.bat --bukkit` builds only the Bukkit/Paper artifact. Add `--fast` to skip `clean` and reuse build outputs/caches during development. Use `--parallel` to preserve clean/fast semantics while building Bukkit first (when selected) and then running the remaining selected loaders concurrently; `validate-release-windows.bat --parallel` is still a clean 45-JAR release gate. The main console shows aggregate live target progress; `--parallel` also opens a separate live build window for each active platform, and detailed logs remain under `validation-logs/`.
+## Troubleshooting
 
-Output:
-
-```text
-kwc-platform-bukkit/target/KOKOTO-WebChat-5.3.0-Bukkit-1.18-26.2.jar
-```
-
-## Install or upgrade
-
-1. Stop the Minecraft server.
-2. Replace the old KOKOTO WebChat jar in `plugins/` with the new jar.
-3. Start the server.
-4. Check `plugins/KOKOTO-WebChat/config.yml`.
-5. Run `/kchat reload` or restart if you changed important paths.
-6. `/kchat reload` requests `bluemap reload light` automatically after changing the BlueMap webapp integration. If that dispatch fails, run `/bluemap reload light` manually.
-7. Hard-refresh the browser.
-
-## Verify web addon registration
-
-```bash
-grep -R "bluemap-web-chat" -n /opt/minecraft/server/plugins/BlueMap/webapp.conf
-```
-
-The entries should include the current version query, for example:
-
-```text
-addons/kokoto-web-chat/config.js?v=5.3.0-<cache-token>
-addons/kokoto-web-chat/chat.js?v=5.3.0-<cache-token>
-addons/kokoto-web-chat/chat.css?v=5.3.0-<cache-token>
-```
-
-Also verify the actual web files were updated:
-
-```bash
-find /opt/minecraft/server -path "*addons/kokoto-web-chat/chat.js" -printf "%p  %TY-%Tm-%Td %TH:%TM\n"
-```
-
-## BlueMap webroot mismatch
-
-If `/api/config` works but the chat panel does not appear, BlueMap may be serving a different webroot than the one configured in KOKOTO WebChat.
-
-Check BlueMap's `webapp.conf` and make sure these match your setup:
-
-```yaml
-adapters:
-  bluemap:
-    bluemap-web-root: "bluemap/web"
-    bluemap-webapp-conf: "plugins/BlueMap/webapp.conf"
-    addon-path: "addons/kokoto-web-chat"
-```
-
-## Browser cache
-
-When testing web UI changes, open DevTools, enable **Network -> Disable cache**, then hard-refresh the page.
-
-You can also check the loaded version in the console:
-
-```js
-[...document.scripts]
-  .filter(s => s.src.includes("bluemap-web-chat"))
-  .map(s => s.src)
-```
-
-## BlueMap still loads an older addon version
-
-If BlueMap still loads an older KOKOTO WebChat addon version after updating, run `/kchat reload` once more or restart the server, then hard-refresh the browser.
-
-## HTTPS reverse proxy
-
-For public servers, use HTTPS through Caddy or nginx. See:
-
-- `docs/en/CADDY_HTTPS.md` and `examples/caddy/Caddyfile`
-- `docs/en/NGINX_HTTPS.md` and `examples/nginx/kwc.conf`
+- For mobile keyboard issues record bottom/not-bottom state and whether the chat window was manually resized.
+- For browser-only failures retry with a clean profile.

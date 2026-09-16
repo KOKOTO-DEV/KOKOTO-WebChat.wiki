@@ -1,24 +1,63 @@
-# Notifications Web Push
+# Notifications & Web Push
+
+## How to use
+
+- Ordinary public-chat external notifications use an idle one-shot gate: default 30 minutes (15/30/60/120 selectable), then only the first ordinary message rings until public chat is viewed again.
+- Ordinary group-chat external notifications are burst-limited per room: the first 3 unseen ordinary messages may ring, later messages remain unread in the inbox but stay externally silent until that room is viewed.
+- Keyword, @mention, and reply categories bypass these ordinary idle/burst gates.
+- By default, when the target message is actually viewed, its notification-inbox item is removed; this behavior can be changed from the inbox option.
+
+- The account notification inbox is separate from browser notifications/Web Push.
+- Opening the inbox does not mark all items read. By default, viewing the actual target message deletes that notification; this can be disabled in the inbox.
+- **Mark all read** keeps entries; **Clear notifications** deletes entries.
+
+### More detail
+
+### System and Event Announcements
+
+```yaml
+announcements:
+  broadcast-to-web-chat: true
+```
+
+Enabled by default:
+
+- Player join
+- Player quit
+- First join
+- Death
+- Advancement
+- Server start
+- Server stop
+
+Disabled by default:
+
+- World change
+- Game-mode change
+- Level change
+- Bed enter
+- Web login
+- Web logout
+
+Configured messages are fallback/custom text. When an i18n key exists, the web UI can display the event in the selected language.
+
+### Browser Notifications and Web Push
+
+Since 5.0.0, logged-in users' keyword and notification-type choices are stored as account preferences and reused across browsers/devices. Visual settings can be kept in multiple per-account UI profiles for Windows/mobile/etc.; window geometry, minimized state and Web Push endpoints remain device-local. Web Admin controls the maximum profile count and whether JSON import/export is allowed. A private conversation counts as actively viewed only when at least one signed-in KWC browser for the account has a visible and focused page, the chat window is not minimized, the DM/group modal is open, and the current thread/room ID exactly matches the incoming target. This short-lived browser/tab state is reported to the server even when the viewing browser has no Web Push subscription. While any active client is viewing the exact conversation, live browser notifications and account-wide notification-inbox insertion are suppressed in every connected KWC tab for that account, and every Web Push subscription for that account is excluded for that DM/group target. A different room, closed modal, hidden/unfocused page, or minimized chat is treated as not viewing, and normal notification delivery resumes.
 
 
+Server-side visual profiles are controlled by:
 
-Reaction additions use the same author-only principle as reply-style attention: after the message-origin server commits a changed addition, the original player author receives a private Minecraft notice plus the Web notification inbox/Web Push path when applicable. The single **Reactions** Chat-settings checkbox gates the Web/browser + Web Push side only; the Minecraft private notice is separate. Self-reactions, removals and system messages do not generate an author notification. See [Public Message Reactions](Reactions) for the decision diagram.
+```yaml
+ui:
+  user-profiles:
+    enabled: true
+    max-profiles: 5
+    allow-import-export: true
+```
 
+`max-profiles` accepts 0-20. Profile import/export is for visual settings only; session/identity/Push/device-window data is never included.
 
-![Reaction author notification routing](assets/reaction-notification-routing.svg)
-
-[PNG](assets/reaction-notification-routing.png) · [SVG](assets/reaction-notification-routing.svg)
-
-![Web Push flow](assets/web-push-flow.svg)
-
-[PNG](assets/web-push-flow.png) · [SVG](assets/web-push-flow.svg)
-
-> [!NOTE]
-> Account notification preferences are server-side, while a browser push subscription endpoint remains device-specific.
-
-> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
-
-## 23. Browser Notifications and Web Push
 
 ```yaml
 notifications:
@@ -34,7 +73,7 @@ notifications:
   notify-keywords: true
 ```
 
-Since 5.0.0, signed-in users store notification-type and keyword choices at account level, so the same choices are reused across browsers/devices; guests remain browser-local. **Reactions** uses one shared Chat-settings checkbox for both live browser notifications and background/mobile Web Push, and each browser/device uses only the delivery methods it supports. **@Mention** requires an explicit `@` followed by a registered real/display name. At each `@`, KWC selects the longest matching registered name; all accounts sharing that exact display name are targeted, which also permits team-style mentions. A server-side `false` cannot be overridden by the user. Message preview is built in for eligible browser notifications and Web Push and has no separate user or administrator checkbox. Web Push endpoints remain device-local, but private-conversation attention is account-wide. A private conversation is treated as **actively viewed** only when at least one signed-in KWC page for that account is visible and focused, the chat window is not minimized, the DM/group modal is actually open, and its current thread/room ID exactly matches the incoming message target. KWC reports this browser/tab state to the server with a short-lived heartbeat even if that viewing browser does not itself subscribe to Web Push. While any active client is reading the exact conversation, every connected KWC tab for that account suppresses live browser notifications and browser-local notification-inbox insertion for that DM/group target, and all Web Push subscriptions for the account are suppressed before delivery. If no active client satisfies those conditions—another room is open, the modal is closed, the page is hidden/unfocused, or the chat is minimized—the message becomes notification-eligible again. The browser-local notification inbox keeps recent events that were actually notification-eligible, and notification clicks can navigate to a public message, reply, DM thread, or group room when a target is available.
+Users can further restrict allowed notification types in Chat settings. **Reactions** is one shared checkbox for both live browser notifications and background/mobile Web Push; each browser/device simply uses the delivery methods it supports. The **@Mention** option triggers only for an explicit `@` followed by a registered real name or display name. At each `@`, KWC chooses the longest matching registered name; accounts that share that exact display name are all notified, so a shared display name can also be used as a team mention. For signed-in users these choices are account-level; guests keep browser-local choices. A server-side `false` cannot be overridden by the user. **Message preview is built in** for eligible browser notifications and Web Push and has no separate user or administrator checkbox. The signed-in notification inbox is account-wide across devices. Opening the inbox or merely opening a DM/Group room does not consume notifications, and unread/read rows are visibly distinguished. The default-on **Remove inbox notification after viewing its message** option is shown at the bottom of the notification inbox, directly above the bulk-action buttons. It deletes only the notification whose exact target message is actually visible. If the option is disabled there, that item remains in the inbox as **Read**. **Mark all read** is an explicit non-destructive bulk action, and **Clear notifications** removes stored items. Notification clicks can navigate to a public message, reply, DM thread, or group room when a target is available. Ordinary public-chat alerts are idle-gated: after public chat has not actually been viewed for 15/30/60/120 minutes (default 30), only the first ordinary message produces browser/Web Push attention until public chat is viewed again. Group ordinary-message alerts are burst-limited per room to the first three unseen messages; later messages still accumulate as unread inbox items but remain externally silent until that room is viewed. Keyword, @mention, and reply alerts bypass these ordinary-message gates when their category is enabled.
 
 Web Push:
 
@@ -54,8 +93,26 @@ Platform notes:
 - Android and desktop browsers: supported when HTTPS and Push API are available
 - iOS/iPadOS: usually requires opening an installed Home Screen web app
 
-## Standards and references
+## Settings / operation
 
-- [KWC references and standards](References)
-- [RFC 8291 — Message Encryption for Web Push](https://www.rfc-editor.org/info/rfc8291/)
-- [RFC 8292 — VAPID for Web Push](https://www.rfc-editor.org/info/rfc8292/)
+The most relevant top-level configuration areas are:
+
+- `notifications`
+- `web-push`
+- `admin-alerts`
+
+Use Web Admin Settings for live-editable values; use `config.yml` for startup/deployment values. UI visibility never replaces server-side permission checks.
+
+## How it works
+
+Inbox timestamps use the original target message/event occurrence time, so a notification discovered later after reconnect does not appear as if it just happened. DM/Group summary fallback rows are tied to the latest message when possible; older room-only summary rows are retired only after the matching conversation is actually viewed at its latest edge.
+
+- Ordinary public chat uses an idle one-shot gate (default 30 min; 15/30/60/120 choices).
+- Ordinary group chat rings only for the first 3 unseen messages per room, then stays silent while inbox unread continues. Keyword, @mention and reply notifications bypass these ordinary throttles.
+
+The notification inbox is account-backed and separate from browser/OS delivery. Browser foreground Notification and server Web Push share category preferences, while delivery throttles may suppress external ringing without deleting unread inbox records.
+
+## Troubleshooting
+
+- No push: check HTTPS, browser permission, Service Worker and `web-push`.
+- Too many alerts: verify saved account preferences and whether a priority category is matching.

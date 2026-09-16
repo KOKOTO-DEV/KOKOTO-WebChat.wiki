@@ -1,38 +1,53 @@
-# Installation
+# Installation & First Start
 
+## How to use
 
-For the deployment-mode diagram and mode comparison, see [[Deployment-Modes]].
+- Install the build that matches your Minecraft loader/platform, then start the server once to generate KWC files.
+- Review `config.yml`, choose Standalone and/or map adapters, then set `enabled: true` after network/auth settings are ready.
+- Open the web page and link/login to the KWC account.
 
-> [!NOTE]
-> The reverse proxy is optional, but public deployments should normally terminate HTTPS at a correctly configured proxy or equivalent TLS frontend.
+### More detail
 
-> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
+### Overview
 
-## 2. Requirements and Recommended Environment
+KOKOTO WebChat connects Minecraft server chat to a browser-based chat interface. Version 5.3.2 provides Bukkit/Paper/Spigot plus exact-target Fabric 1.18.2–26.3, NeoForge 1.20.2–26.3, and Forge 1.18.2–26.2 builds.
+
+Supported deployment and feature areas:
+
+- Chat panel embedded in BlueMap
+- Standalone chat page without BlueMap
+- Embedded and standalone modes at the same time
+- Bidirectional game and public web chat
+- Persistent direct-message threads and group rooms
+- DiscordSRV integration
+- Public-chat relay between multiple Minecraft servers
+
+The default HTTP port is `8899`; the internal API prefix is `/api`. With the default reverse proxy prefix `/chat`, the public API is `/chat/api` and the public standalone path is `/chat`.
+
+### Requirements and Recommended Environment
 
 Required:
 
-- A supported server platform: Bukkit/Paper/Spigot **1.18–26.2**, Fabric exact-target **1.18.2–26.2**, NeoForge exact-target **1.20.2–26.2**, or a documented Forge exact target **1.18.2–26.2**
-- A Java runtime matching the selected target: the Bukkit artifact uses Java 17 bytecode, while Fabric/NeoForge/Forge exact-target builds select JDK 17, 21, or 25 according to the Minecraft generation
-- Permission to install plugin JAR files
+- One supported server platform: Bukkit/Paper/Spigot **1.18–26.3**, Fabric exact targets **1.18.2–26.2**, NeoForge exact targets **1.20.2–26.2**, or a documented Forge exact target **1.18.2–26.2**
+- A Java runtime supported by that Minecraft/server target. The Bukkit artifact is compiled for Java 17. Fabric/NeoForge/Forge exact-target helpers select JDK 17, 21, or 25 according to the Minecraft target; 26.x targets use Java 25.
+- Permission to install the platform JAR in `plugins/` (Bukkit family) or `mods/` (Fabric/NeoForge/Forge)
 
-KOKOTO WebChat 5.3.0's Bukkit artifact declares `api-version: '1.18'` and compiles against `spigot-api:1.18.2-R0.1-SNAPSHOT`. Minecraft 1.17 and older are not claimed by this release.
+KOKOTO WebChat 5.3.2 declares `api-version: '1.18'` and compiles against `spigot-api:1.18.2-R0.1-SNAPSHOT`. Minecraft 1.17 and older are not claimed by this release.
 
 Optional integrations:
 
 - BlueMap for an embedded map chat panel
 - DiscordSRV for Discord integration
-- ImageEmojis-Bero 1.9.x on Bukkit/Paper-family servers for in-game rendering of KWC emoji tokens
-- SimpleNicks-Bero on Bukkit/Paper-family servers for nickname display through `player-display.mode: "display-name"`
+- ImageEmojis-Bero 1.9.x for in-game rendering of KWC emoji tokens
 - Caddy or Nginx for a public HTTPS deployment
 
-For public servers, do not expose KWC port `8899` directly to the Internet. Bind KOKOTO WebChat to `127.0.0.1:8899` and publish it through an HTTPS reverse proxy. If ImageEmojis-Bero is used, its separate resource-pack `webServerPort` (commonly TCP 5000) must still be reachable by Minecraft clients according to the ImageEmojis deployment model; see `docs/en/IMAGEEMOJIS_BERO_1_9_0.md`.
+For public servers, do not expose port `8899` directly to the Internet. Bind KOKOTO WebChat to `127.0.0.1:8899` and publish it through an HTTPS reverse proxy.
 
-## 3. Installation and First Enable
+### Installation and First Enable
 
-1. Put the built JAR in the server `plugins/` directory.
+1. Put the matching JAR in `plugins/` for Bukkit/Paper/Spigot, or in `mods/` for Fabric/NeoForge/Forge.
 2. Start the server once.
-3. Confirm that `plugins/KOKOTO-WebChat/config.yml` was created.
+3. Confirm `<KWC data dir>/config.yml` was created. `<KWC data dir>` is `plugins/KOKOTO-WebChat` on Bukkit-family servers and `config/KOKOTO-WebChat` on Fabric/NeoForge/Forge.
 4. A newly generated configuration uses `enabled: false`.
 5. Review URLs, storage, retention, authentication, and upload limits.
 6. Enable the features you need and set `enabled: true`.
@@ -47,51 +62,26 @@ enabled: false
 
 While disabled, the web service, chat forwarding, and cleanup tasks do not start. Administrators can still use `/kchat reload`.
 
-## 4. Configuration Upgrade and Migration Fragment
+## Settings / operation
 
-KOKOTO WebChat preserves existing configured values by rebuilding an active-migration config from the current bundled `config.yml` and overlaying those values. Old comments/order/whitespace/indentation are discarded; current bundled comments and layout are authoritative.
+The most relevant top-level configuration areas are:
 
-The complete current reference is always written as:
+- `enabled`
+- `update-check`
+- `http`
+- `frontend`
+- `adapters`
 
-```text
-plugins/KOKOTO-WebChat/config-reference-5.3.0.yml
-```
+Use Web Admin Settings for live-editable values; use `config.yml` for startup/deployment values. UI visibility never replaces server-side permission checks.
 
-It is an administrator-readable copy of the current default rendered in the same built-in language selected by `ui.language`; unsupported/custom UI languages use English. It is not migration input. `/kchat reload` validates YAML before any live service is stopped; invalid YAML leaves the previous running configuration active.
+## How it works
 
-When `config-version` is missing or differs from the running plugin version, KWC performs one migration pass on the real `config.yml`:
+- KWC Core owns chat/auth/storage policy; platform modules bridge Minecraft APIs and adapters publish the shared browser client.
+- Standalone and every map adapter use the same API/state model.
 
-- The current bundled `config.yml` is copied as a fresh template.
-- Existing configured values are overlaid onto that template; removed settings are not copied back.
-- Old comments, ordering, whitespace, indentation, and duplicate textual copies are not carried forward.
-- If the old version marker is not `*_auto_migration`, the original `config.yml` is backed up before a real version upgrade.
-- Existing defaults that changed in the new version are **not** silently replaced; they stay review items.
-- The real file is marked `config-version: "5.3.0_auto_migration"`.
+KWC separates loader/platform code, a loader-neutral core, generated WebChat frontend, optional map adapters, and Standalone hosting. Browser chat uses HTTP APIs plus SSE; optional Relay signs peer traffic between servers.
 
-KWC then writes:
+## Troubleshooting
 
-```text
-plugins/KOKOTO-WebChat/config-migration-5.3.0.yml
-```
-
-This is a **review report**, not a copy/paste file for missing settings. It records the automatic insertion count, changed defaults that still need an operator decision, the exact final confirmation marker, and a semantic current-vs-reference setting diff. Difference blocks compare parsed YAML path/value pairs; comments, blank lines, indentation, quote style, line positions, and key order are ignored. Each block prints only the YAML value block for the changed setting, without duplicating the setting comments.
-
-Decision rules:
-
-| Physical `config.yml` state | Behavior |
-|---|---|
-| `config-version` missing or older/different | Perform the migration, write `5.3.0_auto_migration`, and generate/update the migration report |
-| `config-version: "5.3.0_auto_migration"` | Automatic migration enabled; rebuild from the latest same-version bundled `config.yml`, overlay current values, and refresh the migration report/diff |
-| `config-version: "5.3.0"` | Automatic migration disabled for the current version; skip same-version migration/backfill and remove stale same-version migration guidance |
-
-The marker controls migration behavior rather than review status:
-
-```yaml
-# Keep same-version automatic migration enabled, even after you have reviewed the config
-config-version: "5.3.0_auto_migration"
-
-# Disable same-version automatic migration
-config-version: "5.3.0"
-```
-
-A later real plugin-version upgrade enters the new version's `_auto_migration` state again.
+- Startup failure: check Java/MC/loader target, port conflicts and config parse errors.
+- Page loads but chat fails: check API base URL, HTTPS/CORS and `/api/config`.

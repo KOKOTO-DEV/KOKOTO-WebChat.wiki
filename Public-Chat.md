@@ -1,15 +1,58 @@
 # Public Chat
 
-> KOKOTO WebChat **5.3.2** · Minecraft **1.18–26.2** · Java **17** baseline
+## How to use
 
+- Read/send public messages from the main panel.
+- Use reply, @mention, reactions, search, uploads, pins and Jump to latest from the same surface.
+- Guest visibility and sending follow server policy.
 
-![Public message lifecycle](assets/public-message-flow.svg)
+### More detail
 
-[PNG](assets/public-message-flow.png) · [SVG](assets/public-message-flow.svg)
+### Web UI Basics
 
-The diagram shows the common ingress, authoritative history, SSE/game delivery, and optional Relay/Discord paths. Reactions are separate message state and follow the authority flow documented below.
+Main interface areas include:
 
-## 8. Public Chat
+- Public message list
+- Message composer
+- Login and logout controls
+- DM and group-chat menus
+- Search
+- Pinned messages
+- Emoji picker
+- File upload
+- Notification settings
+- Moderation and administration panels
+
+Since 5.0.0, signed-in users can save visual preferences as multiple KWC account profiles, while guests keep browser-local presets. Window position/size, minimized state, the selected profile ID, and Web Push registration remain in localStorage/device storage. Signed-in notification types and keyword alerts are account-level rather than browser-specific. The signed-in notification inbox is account-wide, so recent items, read/unread state, clear operations, and badge count stay aligned across PC and mobile browsers.
+
+Default UI settings:
+
+```yaml
+ui:
+  language: "en-US"
+  language-fallback: "en-US"
+  time-zone: "local"
+  theme: "system"
+  opacity: 0.92
+  resizable: true
+  remember-window-size: true
+```
+
+Supported languages:
+
+- `en-US`
+- `ko-KR`
+- `ja-JP`
+- `zh-CN`
+
+Supported themes:
+
+- `system`
+- `dark`
+- `light`
+- `high-contrast`
+
+### Public Chat
 
 ### 8.1 Game to Web
 
@@ -41,14 +84,6 @@ chat:
 
 A public web message is pushed to other connected browser clients through SSE.
 
-### 8.3.1 Web `@` mention autocomplete
-
-In the Web composer, typing `@` opens the mention candidate list immediately. Continue typing, for example `@ko`, to filter by display name, real Minecraft name, or identity label. Use Up/Down to move, Tab or Enter to accept, Escape to close, or select a row with mouse/touch. IME composition is left to the browser and is not consumed by the picker.
-
-The accepted token prefers the stable real Minecraft name (`@username`) instead of the current display name. Public-chat candidates come from identities known to KWC; known relayed identities may appear with their server context. A user who selected **Offline** is not exposed in another user's autocomplete candidates. For a signed-out public viewer, KWC can only fall back to identities already visible in the loaded public history.
-
-The Minecraft normal-chat input does not receive this Web popup from KWC. Game-side `@` suggestions are intentionally left to the optional EmageEmojis client integration.
-
 ### 8.4 Message Length
 
 ```yaml
@@ -62,7 +97,7 @@ Normal text and URL-oriented messages can use different limits. `0` means unlimi
 
 ### 8.5 Message Tokens
 
-KOKOTO WebChat 5.0.0 can replace administrator-configured `:alias:` tokens before messages are stored or relayed. The built-in alias names are English-only defaults, but aliases can be replaced or extended in any language.
+KOKOTO WebChat can replace administrator-configured `:alias:` tokens before messages are stored or relayed. The built-in alias names are English-only defaults, but aliases can be replaced or extended in any language.
 
 Default controls:
 
@@ -72,9 +107,9 @@ Default controls:
 
 Unknown tokens are left unchanged, so ImageEmojis/custom emoji tokens continue to work. Backslash escape forms such as `:\n:` are not supported. Printable custom replacements can also be configured, for example `:separator:` → `────────────`.
 
-For Minecraft output, ordinary CR/LF characters still follow the existing one-line flattening behavior. Only line breaks produced by configured `newline` / `blank-line` aliases are carried through the sanitizer and emitted as explicit Minecraft chat lines at final delivery, so `:enter:` works without changing the treatment of arbitrary pasted newlines. For server-relayed game output, the receiving KOKOTO WebChat server must also have the same 4.7.0 token-line delivery support; an older receiver flattens the normal relayed LF.
+For Minecraft output, ordinary CR/LF characters still follow the existing one-line flattening behavior. Only line breaks produced by configured `newline` / `blank-line` aliases are carried through that sanitizer and emitted as explicit Minecraft chat lines at final delivery, so `:enter:` works without changing the treatment of arbitrary pasted newlines. For server-relayed game output, the receiving KOKOTO WebChat server must also have the same 4.7.0 token-line delivery support; an older receiver flattens the normal relayed LF.
 
-YAML list settings accept both inline form (`aliases: [bullet, arrow]`) and block form (`aliases:` followed by `- bullet`). Use normal ASCII spaces for indentation; tabs and full-width spaces are invalid YAML indentation. `/kchat reload` validates `config.yml` before stopping live services, so an invalid edit is rejected while the previous running configuration and UI language remain active.
+YAML list settings accept both inline (`aliases: [bullet, arrow]`) and block (`aliases:` followed by `- bullet`) forms. Use normal ASCII spaces for indentation; tabs and full-width spaces are invalid. A malformed edit is rejected by `/kchat reload` before live services are stopped, so the previous running configuration and UI language remain active.
 
 ```yaml
 message-tokens:
@@ -92,14 +127,26 @@ message-tokens:
 
 The server-side processor is shared by normal chat, direct messages, group chat, supported Minecraft command/chat paths, and relayed messages, so the stored/relayed content contains the resolved line breaks or printable replacement text.
 
-## Content filter
+## Settings / operation
 
-KWC 5.0.0 applies one shared filter to game-origin and web-origin public chat, with the same engine available for group chat and optional DM. Bulk filter words can be stored as UTF-8 `filter-lists/*.txt` files, one word per line; blank lines and `#` comments are ignored. Each list defaults to Block, and Web Admin can switch it to Filter mode to mask matches with `content-filter.mask.text`. Custom `content-filter.rules` in `config.yml` remain available for block/mask/replace behavior, shared or random replacement candidates, and per-word mappings. Unicode-aware compact/interleave matching catches spacing, punctuation, compatibility characters, and bounded inserts such as `욕1설`. Registered KWC emoji tokens are protected from block/filter matching; an unregistered token-shaped string such as `:fake:` remains ordinary filterable text. Manage list files and custom rules in Web Admin **Filter** or use `/kchat filter ...` for custom-rule operational changes.
+The most relevant top-level configuration areas are:
 
+- `chat`
+- `message-tokens`
+- `reply`
+- `pinned`
+- `search`
 
+Use Web Admin Settings for live-editable values; use `config.yml` for startup/deployment values. UI visibility never replaces server-side permission checks.
 
-## Reactions
+## How it works
 
-Signed-in users can add or remove Unicode and KWC custom-emoji reactions on public messages. The empty-state `+` is a compact elevated control that changes the normal 8 px message rhythm by only about 2 px; when reactions are disabled the empty control is not rendered and normal spacing is unchanged. The picker supports categories/search, stays anchored across rerenders, and still closes on outside click. Administration is available only under **Admin > Emojis > Reaction icons**.
+- History/actions use HTTP APIs and live delivery uses SSE.
+- The browser virtualizes history and preserves the current message anchor while loading history or handling mobile keyboard changes.
 
-For local/remote authority, direct and multi-hop routing, offline outbox behavior, author-only game/Web notifications, system-message behavior, and diagrams, see **[Public Message Reactions](Reactions)**.
+The server is authoritative for accepted public messages. Game, Web, and eligible Relay input are normalized into one stored message model, then SSE fans updates to browsers. Virtual scrolling keeps large history efficient.
+
+## Troubleshooting
+
+- No live messages: check SSE and reverse-proxy buffering.
+- Unexpected jumps: verify page/API build parity and retest without browser extensions.
