@@ -1,5 +1,7 @@
 # Events
 
+> **Feature location:** Events → Create
+
 [[Home]]
 
 ## How to use

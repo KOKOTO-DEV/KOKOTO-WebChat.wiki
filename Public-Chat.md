@@ -1,5 +1,7 @@
 # Public Chat
 
+> **Feature location:** Public Chat
+
 ## How to use
 
 - Read/send public messages from the main panel.

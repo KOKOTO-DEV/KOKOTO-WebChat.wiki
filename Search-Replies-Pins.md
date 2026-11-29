@@ -1,5 +1,7 @@
 # Search, Replies & Pins
 
+> **Feature location:** Conversation header → Search / Pins
+
 ## How to use
 
 - Search retained messages from public, DM or group chat.

@@ -1,5 +1,7 @@
 # Notifications & Web Push
 
+> **Feature location:** User settings → Notifications
+
 ## How to use
 
 - Ordinary public-chat external notifications use an idle one-shot gate: default 30 minutes (15/30/60/120 selectable), then only the first ordinary message rings until public chat is viewed again.
@@ -110,9 +112,15 @@ Inbox timestamps use the original target message/event occurrence time, so a not
 - Ordinary public chat uses an idle one-shot gate (default 30 min; 15/30/60/120 choices).
 - Ordinary group chat rings only for the first 3 unseen messages per room, then stays silent while inbox unread continues. Keyword, @mention and reply notifications bypass these ordinary throttles.
 
+On mobile, returning the page to the foreground, opening or closing the software keyboard, rotating the device, or browser UI changing the visual viewport immediately re-checks the same exact-message visibility rule. These events do not acknowledge anything unless the exact target is actually visible.
+
 The notification inbox is account-backed and separate from browser/OS delivery. Browser foreground Notification and server Web Push share category preferences, while delivery throttles may suppress external ringing without deleting unread inbox records.
 
 ## Troubleshooting
 
 - No push: check HTTPS, browser permission, Service Worker and `web-push`.
 - Too many alerts: verify saved account preferences and whether a priority category is matching.
+
+## Server separation and visible-message acknowledgement
+
+Push registration is separated by the public API URL, including its origin and path. Use a distinct public API route for each deployment; sharing login credentials or VAPID keys does not identify a server. Set `web-push.notification-title` separately for each server. After upgrading, reload each server page and re-enable notifications if needed. Viewing the exact target message acknowledges its inbox entry without clicking the alert. A message below the mobile visual viewport, including one hidden by the keyboard, is not acknowledged. The inbox is separate from notifications already displayed by the operating system.

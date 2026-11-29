@@ -1,5 +1,7 @@
 # Group Chat
 
+> **Feature location:** Group button → room
+
 ## How to use
 
 - Open **Group chats** to create/join rooms and talk with multiple members.

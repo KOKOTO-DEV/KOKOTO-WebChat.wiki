@@ -1,5 +1,7 @@
 # Profiles, Presence & Blocking
 
+> **Feature location:** Profile / User settings
+
 ## How to use
 
 - Open profiles from user names. Your own profile controls display information and visible status.
@@ -153,7 +155,7 @@ captcha:
 
 `expire-seconds` keeps its existing semantics, including immediate/effectively expired challenges when configured as `0` or a negative value. `require-on-each-message` and `pass-valid-minutes` continue to control whether a successful challenge can be reused.
 
-Account/profile moderation in 5.3.0 is intentionally separate from guest/IP mute. ADMIN can apply per-account chat/upload restrictions and remove custom profile images; moderator accounts receive only individually delegated moderation capabilities. Personal user blocks are available to every signed-in role and affect only the blocking user's view/notifications.
+Account/profile moderation in 5.3.0 is intentionally separate from guest/IP mute. ADMIN can apply per-account chat/upload restrictions and remove custom profile images; moderator accounts receive only individually delegated moderation capabilities. Personal user blocks are available to every signed-in role and affect only the blocking user's view/notifications. Block identity is canonicalized to the underlying Minecraft UUID, so one block applies to the same account across all Relay servers.
 
 Guest/IP moderation commands:
 

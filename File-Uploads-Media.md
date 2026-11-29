@@ -1,5 +1,7 @@
 # File Uploads & Media
 
+> **Feature location:** Composer → Attachment / Drag & drop
+
 ## How to use
 
 - Attach files with the upload button, drag-and-drop or supported clipboard paste.

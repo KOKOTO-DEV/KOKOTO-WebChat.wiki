@@ -1,5 +1,7 @@
 # Moderation & Permissions
 
+> **Feature location:** Admin → Content filter
+
 ## How to use
 
 - Admins/moderators manage users from Admin and profile management controls.
@@ -75,7 +77,7 @@ private-chat-super-admins:
   - "00000000-0000-0000-0000-000000000000"
 ```
 
-The metadata view can show DM/group titles and participants, message counts, approximate storage usage, retention state, locks/exclusions, and the remaining metadata-management actions. The old cleanup-preview counter workflow is not part of 5.3.2.
+The metadata view can show DM/group titles and participants, message counts, approximate storage usage, retention state, locks/exclusions, and the remaining metadata-management actions. The old cleanup-preview counter workflow is not part of 5.3.3.
 
 `direct-message.admin-audit.enabled` is a default-off, read-only DM body-audit switch. It grants content access only to exact accounts also listed in `private-chat-super-admins`. The audit view cannot send, reply, delete messages, or change read state, and each page read is logged as `admin.dm-audit-read`. `group-chat.admin-audit.enabled` remains an independent read-only group-body audit switch.
 
@@ -113,3 +115,7 @@ Every privileged action is re-authorized server-side. UI hiding is convenience o
 
 - Visible button but denied: inspect exact capability and target protection.
 - Do not diagnose permissions only from frontend DOM.
+
+## Administrator-controlled display settings
+
+DM/group retention badges, message deletion and group-leave confirmations, image previews and emoji sizes are controlled in **Admin → Settings** for the whole server. These controls are not individual account preferences; previously saved account overrides are ignored. Personal theme, font and notification preferences remain available.

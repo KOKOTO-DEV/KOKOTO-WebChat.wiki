@@ -1,5 +1,7 @@
 # Direct Messages
 
+> **Feature location:** DM button → conversation
+
 ## How to use
 
 - Open **Messages** for one-to-one conversations.
@@ -94,3 +96,7 @@ A DM thread is account/UUID based, not display-name based. Read positions, reply
 
 - Missing thread: check target identity, blocking, retention and Relay reachability.
 - Mobile composing follows newest messages only when the user is still at the bottom.
+
+## Administrator-controlled display settings
+
+DM/group retention badges, message deletion and group-leave confirmations, image previews and emoji sizes are controlled in **Admin → Settings** for the whole server. These controls are not individual account preferences; previously saved account overrides are ignored. Personal theme, font and notification preferences remain available.
